@@ -12,7 +12,9 @@
       <button id="change-name" class="row action" type="button">Change Name…</button>
       <button id="change-icon" class="row action" type="button">Change Icon…</button>
       <button id="change-theme" class="row action" type="button">Theme…</button>
+      <button id="change-sites" class="row action" type="button">Space Routing…</button>
       <hr />
+      <button id="clear" class="row action" type="button">Clear Unpinned Tabs</button>
       <button id="unload" class="row action" type="button">Unload Space</button>
       <button id="unload-others" class="row action" type="button">Unload All Other Spaces</button>
       <hr />
@@ -28,6 +30,15 @@
       </header>
       <div id="icon-view" hidden>
         <div id="symbols"></div>
+      </div>
+      <div id="sites-view" hidden>
+        <p>These sites open in this space when you open them in a new tab.</p>
+        <form id="add-site">
+          <input id="site" placeholder="github.com or github.com/PATH" aria-label="Site" autocomplete="off" />
+          <button type="submit" class="square" aria-label="Add site"><span class="ui" data-ui="plus"></span></button>
+        </form>
+        <button id="add-current-site" class="row action" type="button"></button>
+        <ul id="sites"></ul>
       </div>
       <div id="theme-view">
         <div id="pad">

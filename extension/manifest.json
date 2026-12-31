@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Zen Workspaces",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Workspaces with per-workspace gradients for Firefox vertical tabs.",
   "browser_specific_settings": {
     "gecko": {
@@ -20,7 +20,8 @@
     "sessions",
     "storage",
     "theme",
-    "menus"
+    "menus",
+    "clipboardWrite"
   ],
   "background": {
     "scripts": [
@@ -114,6 +115,20 @@
         "mac": "MacCtrl+9"
       },
       "description": "Switch to workspace 9"
+    },
+    "copy-url": {
+      "suggested_key": {
+        "default": "Alt+Shift+C",
+        "mac": "MacCtrl+Shift+C"
+      },
+      "description": "Copy the address"
+    },
+    "copy-markdown": {
+      "suggested_key": {
+        "default": "Alt+Shift+M",
+        "mac": "MacCtrl+Shift+M"
+      },
+      "description": "Copy the address as a Markdown link"
     }
   },
   "sidebar_action": {
@@ -132,5 +147,9 @@
         "content/media.js"
       ]
     }
-  ]
+  ],
+  "page_action": {
+    "default_title": "Open Preview as a Tab",
+    "default_icon": "icons/expand.svg"
+  }
 }

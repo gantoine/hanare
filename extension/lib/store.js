@@ -4,6 +4,9 @@ import { isSymbol, symbolIcon } from "./icons.js";
 
 const WORKSPACES = "workspaces";
 const TAB_WORKSPACE = "workspace";
+const VISITED = "visited";
+const PREVIEW = "preview";
+const SAVED_URL = "savedUrl";
 const ACTIVE_WORKSPACE = "activeWorkspace";
 const LAST_TABS = "lastTabs";
 const REPLACEMENT_ICONS = ["star", "briefcase", "code", "flask", "music", "planet"];
@@ -73,6 +76,17 @@ export function getTabWorkspace(tabId) {
 export function setTabWorkspace(tabId, workspaceId) {
   return browser.sessions.setTabValue(tabId, TAB_WORKSPACE, workspaceId).catch(() => {});
 }
+
+function tabValue(key) {
+  return {
+    get: (tabId) => browser.sessions.getTabValue(tabId, key).catch(() => undefined),
+    set: (tabId, value) => browser.sessions.setTabValue(tabId, key, value).catch(() => {}),
+  };
+}
+
+export const visited = tabValue(VISITED);
+export const preview = tabValue(PREVIEW);
+export const savedUrl = tabValue(SAVED_URL);
 
 export function getSavedActiveWorkspace(windowId) {
   return browser.sessions.getWindowValue(windowId, ACTIVE_WORKSPACE).catch(() => undefined);

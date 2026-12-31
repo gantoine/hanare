@@ -131,3 +131,44 @@ header {
 #editor {
   width: 342px;
 }
+
+#sites-view p {
+  margin: 0 10px 10px;
+  line-height: 1.4;
+  opacity: 0.7;
+}
+
+#add-site {
+  display: flex;
+  gap: 4px;
+}
+
+#site {
+  flex: 1;
+  min-width: 0;
+}
+
+#site[aria-invalid="true"] {
+  outline: 2px solid light-dark(#c50042, #ff6a75);
+}
+
+#sites {
+  max-height: 300px;
+  margin: 6px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+#sites li {
+  display: flex;
+  align-items: center;
+  padding-inline-start: 10px;
+}
+
+.site {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

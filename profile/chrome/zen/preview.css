@@ -1,0 +1,55 @@
+:root:has(#nav-bar toolbarbutton[label^="Workspace: "][label*=" · preview"]) {
+  #navigator-toolbox {
+    z-index: 3 !important;
+  }
+
+  #sidebar-container {
+    z-index: 3 !important;
+  }
+
+  #pageAction-urlbar-zen-workspaces_firefox-zen_local > .urlbar-icon {
+    list-style-image: url("chrome://browser/skin/fullscreen.svg") !important;
+    -moz-context-properties: fill, fill-opacity;
+    fill: currentColor;
+  }
+
+  #tabbrowser-tabpanels > .deck-selected:not(.split-view-panel) .browserContainer {
+    margin: 28px 64px !important;
+    box-shadow: 0 12px 48px rgb(0 0 0 / 0.45) !important;
+  }
+
+  #urlbar:not([open]) {
+    contain: none !important;
+  }
+
+  #urlbar:not([open]) #pageAction-urlbar-zen-workspaces_firefox-zen_local,
+  #tabbrowser-tabs .tabbrowser-tab[selected] .tab-close-button {
+    display: flex !important;
+    position: fixed !important;
+    left: calc(anchor(--zen-page right) - 60px) !important;
+    box-sizing: border-box !important;
+    width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
+    padding: 10px !important;
+    border-radius: 50% !important;
+    background: var(--zen-tab-surface) !important;
+
+    &:hover {
+      background: color-mix(in srgb, currentColor 24%, transparent) !important;
+    }
+  }
+
+  #tabbrowser-tabs .tabbrowser-tab[selected] .tab-close-button {
+    top: calc(anchor(--zen-page top) + 28px) !important;
+  }
+
+  #urlbar:not([open]) #pageAction-urlbar-zen-workspaces_firefox-zen_local {
+    top: calc(anchor(--zen-page top) + 72px) !important;
+  }
+}
+
+:root:has(#nav-bar toolbarbutton[label^="Workspace: "][label*=" · preview"]) #tabbrowser-tabs .tabbrowser-tab[selected] .tab-content {
+  contain: size !important;
+  z-index: 4 !important;
+}

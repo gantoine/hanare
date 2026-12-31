@@ -1,4 +1,5 @@
 import { drawHeader, drawIcon } from "./draw.js";
+import { findRoute } from "./routing.js";
 import { isDarkScheme } from "./scheme.js";
 import { buildTheme, paintWorkspace } from "./theme.js";
 import {
@@ -8,14 +9,18 @@ import {
   getSavedActiveWorkspace,
   getTabWorkspace,
   loadWorkspaces,
+  preview,
   rememberLastTab,
   saveWorkspaces,
   setActiveWorkspace,
   setTabWorkspace,
+  visited,
 } from "./store.js";
 
 const ACTIVATION_ATTEMPTS = 3;
-const BLANK_PAGES = ["about:newtab", "about:home", "about:blank"];
+const NEW_TAB_PAGES = ["about:newtab", "about:home"];
+const BLANK_PAGES = [...NEW_TAB_PAGES, "about:blank"];
+const NO_GROUP = -1;
 
 function find(workspaces, workspaceId) {
   return workspaces.find(({ id }) => id === workspaceId);
@@ -40,7 +45,11 @@ const mediaKey = (windowId) => `media-${windowId}`;
 async function windowTitle(windowId, { name }) {
   const key = mediaKey(windowId);
   const { [key]: count } = await browser.storage.session.get(key);
-  return count ? `Workspace: ${name} · ${count} media` : `Workspace: ${name}`;
+  const [activeTab] = await browser.tabs.query({ windowId, active: true });
+  const isPreview = activeTab && (await preview.get(activeTab.id));
+  return [`Workspace: ${name}`, isPreview && "preview", count && `${count} media`]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 async function paintWindow(windowId, workspace) {
@@ -57,10 +66,14 @@ async function paintWindow(windowId, workspace) {
   await browser.runtime.sendMessage({ type: "workspace-painted", windowId }).catch(() => {});
 }
 
-export async function setMediaCount(windowId, count) {
-  await browser.storage.session.set({ [mediaKey(windowId)]: count });
+async function refreshTitle(windowId) {
   const workspace = await getActiveWorkspace(windowId);
   await browser.action.setTitle({ windowId, title: await windowTitle(windowId, workspace) });
+}
+
+export async function setMediaCount(windowId, count) {
+  await browser.storage.session.set({ [mediaKey(windowId)]: count });
+  await refreshTitle(windowId);
 }
 
 export async function repaintWindows(workspaceId) {
@@ -235,6 +248,61 @@ export async function unloadOtherWorkspaces(windowId, workspaceId) {
   await discardTabs(tabs.filter((tab) => tab.workspaceId !== workspaceId));
 }
 
+export async function clearTabs(windowId, workspaceId) {
+  const isClearable = (tab) =>
+    tab.workspaceId === workspaceId && (tab.groupId ?? NO_GROUP) === NO_GROUP;
+  const tabs = (await tabsWithWorkspace(windowId)).filter(isClearable);
+  const keptId = tabs.some(({ active }) => active)
+    ? await openBlankTab(windowId, workspaceId, tabs)
+    : null;
+  await browser.tabs.remove(tabs.map(({ id }) => id).filter((id) => id !== keptId));
+}
+
+export async function markOpenTabs() {
+  const tabs = await browser.tabs.query({});
+  await Promise.all(
+    tabs.filter(({ url }) => !BLANK_PAGES.includes(url)).map(({ id }) => visited.set(id, true)),
+  );
+}
+
+async function openedFromPinnedTab({ active, openerTabId, url }) {
+  if (!active || openerTabId === undefined || NEW_TAB_PAGES.includes(url)) {
+    return false;
+  }
+  const opener = await browser.tabs.get(openerTabId).catch(() => undefined);
+  return Boolean(opener?.pinned);
+}
+
+async function startPreview({ id, windowId }) {
+  await preview.set(id, true);
+  await browser.pageAction.show(id);
+  await refreshTitle(windowId);
+}
+
+export async function expandPreview({ id, windowId }) {
+  await preview.set(id, false);
+  await browser.pageAction.hide(id);
+  await refreshTitle(windowId);
+}
+
+export async function handleTabNavigated(tabId, url) {
+  if (await preview.get(tabId)) {
+    await browser.pageAction.show(tabId);
+  }
+  if (BLANK_PAGES.includes(url) || (await visited.get(tabId))) {
+    return;
+  }
+  await visited.set(tabId, true);
+  const tab = await browser.tabs.get(tabId).catch(() => undefined);
+  if (!tab || tab.pinned || (tab.groupId ?? NO_GROUP) !== NO_GROUP || (await preview.get(tabId))) {
+    return;
+  }
+  const workspaceId = await findRoute(url);
+  if (workspaceId && workspaceId !== (await getTabWorkspace(tabId))) {
+    await moveTabs([tab], workspaceId);
+  }
+}
+
 export async function moveTabs(tabs, workspaceId) {
   const movable = tabs.filter((tab) => !tab.pinned);
   if (!movable.length) {
@@ -263,11 +331,18 @@ export async function handleTabCreated({ id: tabId }) {
   } else if (workspaceId !== active.id && !tab.active) {
     await browser.tabs.hide(tabId);
   }
+  if (await openedFromPinnedTab(tab)) {
+    await startPreview(tab);
+  }
 }
 
 export async function handleTabActivated({ tabId, windowId }) {
   const tab = await browser.tabs.get(tabId).catch(() => undefined);
-  if (!tab?.active || tab.pinned || tab.windowId !== windowId) {
+  if (!tab?.active || tab.windowId !== windowId) {
+    return;
+  }
+  await refreshTitle(windowId);
+  if (tab.pinned) {
     return;
   }
   const active = await getActiveWorkspace(windowId);

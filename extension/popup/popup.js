@@ -1,8 +1,9 @@
 import { SYMBOLS, showIcon, symbolIcon } from "../lib/icons.js";
+import { normalizeSite } from "../lib/routing.js";
 import { createPicker } from "./picker.js";
 
 const NAME_SAVE_DELAY = 300;
-const VIEWS = ["icon", "theme"];
+const VIEWS = ["icon", "theme", "sites"];
 const element = (id) => document.getElementById(id);
 const { id: windowId } = await browser.windows.getCurrent();
 let edited = null;
@@ -65,13 +66,43 @@ function showView(shown) {
   element("icon").setAttribute("aria-expanded", String(shown === "icon"));
 }
 
+function createSiteRow(site) {
+  const item = create("li");
+  const remove = create("button", { type: "button", className: "square" });
+  const icon = create("span", { className: "ui" });
+  icon.style.maskImage = 'url("../zen/ui/close.svg")';
+  remove.setAttribute("aria-label", `Remove ${site}`);
+  remove.append(icon);
+  remove.addEventListener("click", () =>
+    saveSites(edited.sites.filter((other) => other !== site)),
+  );
+  item.append(create("span", { className: "site", textContent: site }), remove);
+  return item;
+}
+
+async function renderSites() {
+  const [tab] = await browser.tabs.query({ windowId, active: true });
+  const current = tab.url.startsWith("http") ? normalizeSite(new URL(tab.url).origin) : null;
+  const addCurrent = element("add-current-site");
+  addCurrent.hidden = !current || edited.sites.includes(current);
+  addCurrent.textContent = `Add ${current}`;
+  addCurrent.onclick = () => saveSites([...edited.sites, current]);
+  element("sites").replaceChildren(...edited.sites.map(createSiteRow));
+}
+
+async function saveSites(sites) {
+  edited.sites = [...new Set(sites)];
+  await renderSites();
+  await save({ sites: edited.sites });
+}
+
 function chooseIcon(icon) {
   setIcon(icon);
   save({ icon });
 }
 
 function openEditor(workspace, { workspaces, scheme }) {
-  edited = { ...workspace };
+  edited = { sites: [], ...workspace };
   element("name").value = workspace.name;
   element("remove").hidden = workspaces.length === 1;
   setIcon(workspace.icon);
@@ -148,6 +179,22 @@ element("change-icon").addEventListener("click", () => {
   showView("icon");
 });
 element("change-theme").addEventListener("click", editCurrent);
+element("change-sites").addEventListener("click", async () => {
+  editCurrent();
+  await renderSites();
+  showView("sites");
+  element("site").focus();
+});
+element("add-site").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const site = normalizeSite(element("site").value);
+  element("site").setAttribute("aria-invalid", String(!site));
+  if (site) {
+    element("site").value = "";
+    await saveSites([...edited.sites, site]);
+  }
+});
+element("clear").addEventListener("click", () => runAndClose("clear"));
 document.addEventListener("dragstart", (event) => event.preventDefault());
 element("unload").addEventListener("click", () => runAndClose("unload"));
 element("unload-others").addEventListener("click", () => runAndClose("unload-others"));

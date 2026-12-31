@@ -6,7 +6,7 @@
 
 :root:not([customizing]):has(#sidebar-container[sidebar-launcher-expanded]:not([hidden]) #tabbrowser-tabs[expanded]) {
   #navigator-toolbox {
-    z-index: 1 !important;
+    z-index: 3 !important;
   }
 
   #nav-bar #zen-workspaces_firefox-zen_local-BAP {

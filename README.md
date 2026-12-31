@@ -22,7 +22,20 @@ The first time tabs are hidden, Firefox asks about it. Choose "Keep Tabs Hidden"
 
 ## Spaces menu
 
-Click … next to the space's name to rename, unload, create or delete spaces. When the sidebar is collapsed, the button is in the toolbar. Click the icons at the bottom of the sidebar to switch, and drag them to reorder. With an icon focused, Option+Left or Right moves it. Unloading frees the memory of a space's tabs in that window; they load again when you open them.
+Click … next to the space's name to rename, clear, unload, create or delete spaces. Clearing closes the space's tabs except folders and pinned tabs, and Cmd+Shift+T brings them back. When the sidebar is collapsed, the button is in the toolbar. Click the icons at the bottom of the sidebar to switch, and scroll over them to move to the next one, and drag them to reorder. With an icon focused, Option+Left or Right moves it. Unloading frees the memory of a space's tabs in that window; they load again when you open them.
+
+## Space Routing
+
+Space Routing… in the menu lists sites that belong to a space. When a new tab opens one of them, it moves there. Tabs that already show a page and previews stay where they are.
+
+## Pinned tabs
+
+- Links from a pinned tab to another site open in a preview. Close it, or use the button below to keep it as an ordinary tab.
+- Right-click a pinned tab and choose Zen Workspaces to go back to the page you pinned, or to pin the current page instead.
+
+## Address bar
+
+The address bar moves to the center when you use it, and on new tabs. To center it only on new tabs, set `zenfox.urlbar.floating` to false in `profile/user.js`.
 
 ## Themes
 
@@ -40,12 +53,16 @@ YouTube and YouTube Music get full controls above the workspace icons. Other tab
 
 - Ctrl+1 to Ctrl+9: switch to that workspace
 - Ctrl+Shift+Right or Left: next or previous workspace
+- Ctrl+Shift+C: copy the address
+- Ctrl+Shift+M: copy the address as a Markdown link
 
 Change them in `about:addons`, under the gear menu.
 
 ## Test
 
-    for suite in workspaces strip picker media unload space_menu; do python3 tests/test_$suite.py; done
+The tests use a sidebar on the left. Set `SIDEBAR=right` to test the right.
+
+    for suite in workspaces strip picker media unload space_menu tabs; do python3 tests/test_$suite.py; done
 
 ## License
 

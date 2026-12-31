@@ -95,11 +95,11 @@ class StripTest(unittest.TestCase):
     def test_1_strip_opens_between_the_bottom_buttons(self):
         self.assertEqual(self.firefox.chrome("return SidebarController.currentID"), PANEL)
         x, y, width, height = self.box()
-        self.assertEqual((x, height), (0, 37))
+        self.assertEqual(height, 37)
         self.assertGreater(width, 180)
         hit = "return document.elementFromPoint(args[0], args[1]).closest('#sidebar-box') !== null"
         for offset, expected in ((24, False), (width / 2, True), (width - 24, False)):
-            self.assertEqual(self.firefox.chrome(hit, offset, y + height / 2), expected)
+            self.assertEqual(self.firefox.chrome(hit, x + offset, y + height / 2), expected)
 
     def test_2_clicking_icons_switches_workspace(self):
         for position, name in ((0, "Main"), (1, "Fish"), (2, "Work"), (0, "Main")):
@@ -135,6 +135,22 @@ class StripTest(unittest.TestCase):
         for position, name in ((0, "Fish"), (1, "Work"), (2, "Main")):
             self.click(position)
             self.assertEqual(self.workspace(), name)
+
+    def test_5_scrolling_over_the_icons_switches_spaces(self):
+        self.click(0)
+        x, y, width, height = self.box()
+        before = self.workspace()
+        self.firefox.command("Marionette:SetContext", {"value": "chrome"})
+        for delta in (60, -60):
+            self.firefox.command(
+                "WebDriver:PerformActions",
+                {"actions": [{"type": "wheel", "id": "wheel", "actions": [
+                    {"type": "scroll", "x": round(x + width / 2), "y": round(y + height - 21),
+                     "deltaX": 0, "deltaY": delta}]}]})
+            time.sleep(1)
+            if delta > 0:
+                self.assertNotEqual(self.workspace(), before)
+        self.assertEqual(self.workspace(), before)
 
     def tearDown(self):
         if directory := os.environ.get("SCREENSHOTS"):

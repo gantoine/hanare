@@ -6,6 +6,8 @@ import { makeSortable } from "./sortable.js";
 import { watchMedia } from "./media.js";
 
 const WINDOW_CHECK_INTERVAL = 250;
+const SCROLL_THRESHOLD = 30;
+const SCROLL_COOLDOWN = 400;
 const strip = document.getElementById("workspaces");
 const { id: windowId } = await browser.windows.getCurrent();
 let painted = null;
@@ -75,6 +77,24 @@ browser.runtime.onMessage.addListener((message) => {
 });
 
 makeSortable(strip, (order) => browser.runtime.sendMessage({ type: "reorder", order }));
+let scrolled = 0;
+let pausedUntil = 0;
+strip.addEventListener(
+  "wheel",
+  (event) => {
+    event.preventDefault();
+    if (event.timeStamp < pausedUntil) {
+      return;
+    }
+    scrolled += Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    if (Math.abs(scrolled) >= SCROLL_THRESHOLD) {
+      browser.runtime.sendMessage({ type: "cycle", windowId, step: Math.sign(scrolled) });
+      scrolled = 0;
+      pausedUntil = event.timeStamp + SCROLL_COOLDOWN;
+    }
+  },
+  { passive: false },
+);
 document.addEventListener("dragstart", (event) => event.preventDefault());
 await render();
 reportSystemScheme();
