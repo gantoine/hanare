@@ -63,6 +63,11 @@ nav.dragging button {
   cursor: grabbing;
 }
 
+nav button.dragged {
+  position: relative;
+  z-index: 1;
+}
+
 nav button:hover,
 nav button.dragged {
   background: rgb(128 128 128 / 0.25);

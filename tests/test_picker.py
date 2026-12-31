@@ -160,15 +160,10 @@ class PickerTest(unittest.TestCase):
 
     def test_z1_menu_opens_each_editor(self):
         hidden = "return document.getElementById(arguments[0]).hidden"
-        self.press("#back")
-        self.press("#change-icon")
-        self.assertFalse(self.firefox.page(hidden, "icon-view"))
-        self.press("#back")
-        self.press("#change-theme")
-        self.assertFalse(self.firefox.page(hidden, "theme-view"))
-        self.press("#back")
-        self.press("#change-name")
-        self.assertEqual(self.firefox.page("return document.activeElement.id"), "name")
+        for button, view in (("#change-sites", "sites-view"), ("#change-theme", "theme-view")):
+            self.press("#back")
+            self.press(button)
+            self.assertFalse(self.firefox.page(hidden, view))
         self.press("#back")
         self.assertTrue(self.firefox.page("return document.getElementById('delete-current').disabled"))
 

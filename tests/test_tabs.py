@@ -216,6 +216,7 @@ class TabsTest(unittest.TestCase):
             const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
             return [box.y, bar.contains(hit)];
         """
+        self.firefox.chrome("Services.prefs.setBoolPref('zenfox.urlbar.floating', true)")
         self.open("/page")
         self.assertLess(self.firefox.chrome(measure)[0], 40)
         self.firefox.chrome("gURLBar.focus()")

@@ -52,3 +52,29 @@
     }
   }
 }
+
+#urlbar {
+  --zen-urlbar-surface: color-mix(in oklab, var(--lwt-accent-color) 45%, white);
+
+  :root[lwtheme-brighttext] & {
+    --zen-urlbar-surface: color-mix(in oklab, var(--lwt-accent-color) 68%, black);
+  }
+
+  &:is([focused], [open]) {
+    --urlbar-background-color: var(--zen-urlbar-surface) !important;
+    --urlbar-background-color-focus: var(--zen-urlbar-surface) !important;
+    --toolbar-field-background-color-focus: var(--zen-urlbar-surface) !important;
+    --urlbar-background-border-focused: 1px solid color-mix(in srgb, currentColor 14%, transparent) !important;
+    --urlbar-background-outline-focused: none !important;
+    --urlbar-background-box-shadow-open: 0 3px 24px rgb(0 0 0 / 0.35) !important;
+    --urlbar-input-container-outline-open: none !important;
+    --urlbar-input-container-outline-open-focused: none !important;
+    --urlbarview-background-color-selected: color-mix(in srgb, currentColor 14%, transparent) !important;
+    --urlbarview-background-color-hover: color-mix(in srgb, currentColor 8%, transparent) !important;
+    --urlbarview-text-color-selected: currentColor !important;
+  }
+
+  .urlbarView-url {
+    color: color-mix(in srgb, currentColor 65%, transparent) !important;
+  }
+}

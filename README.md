@@ -35,7 +35,7 @@ Space Routing… in the menu lists sites that belong to a space. When a new tab 
 
 ## Address bar
 
-The address bar moves to the center when you use it, and on new tabs. To center it only on new tabs, set `zenfox.urlbar.floating` to false in `profile/user.js`.
+New tabs show a centered address bar. To center it whenever you use it, set `zenfox.urlbar.floating` to true in `profile/user.js`.
 
 ## Themes
 

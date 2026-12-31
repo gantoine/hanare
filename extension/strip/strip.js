@@ -6,8 +6,11 @@ import { makeSortable } from "./sortable.js";
 import { watchMedia } from "./media.js";
 
 const WINDOW_CHECK_INTERVAL = 250;
-const SCROLL_THRESHOLD = 30;
-const SCROLL_COOLDOWN = 400;
+const FIRST_SCROLL_DISTANCE = 10;
+const NEXT_SCROLL_DISTANCE = 90;
+const SCROLL_COOLDOWN = 200;
+const SCROLL_GESTURE_GAP = 120;
+const LINE_HEIGHT = 16;
 const strip = document.getElementById("workspaces");
 const { id: windowId } = await browser.windows.getCurrent();
 let painted = null;
@@ -50,6 +53,17 @@ function createButton({ id, name, icon }, activeId) {
   return button;
 }
 
+function withoutMotion(button) {
+  const copy = button.cloneNode(true);
+  if (!copy.classList.length) {
+    copy.removeAttribute("class");
+  }
+  if (!copy.style.length) {
+    copy.removeAttribute("style");
+  }
+  return copy;
+}
+
 async function render() {
   const { workspaces, activeId, isDark } = await browser.runtime.sendMessage({
     type: "state",
@@ -66,7 +80,13 @@ async function render() {
   if (strip.classList.contains("dragging")) {
     return;
   }
-  strip.replaceChildren(...workspaces.map((workspace) => createButton(workspace, activeId)));
+  const buttons = workspaces.map((workspace) => createButton(workspace, activeId));
+  const isUnchanged =
+    buttons.length === strip.children.length &&
+    buttons.every((button, index) => button.isEqualNode(withoutMotion(strip.children[index])));
+  if (!isUnchanged) {
+    strip.replaceChildren(...buttons);
+  }
   strip.querySelector('[aria-current="true"]')?.scrollIntoView({ inline: "nearest" });
 }
 
@@ -78,19 +98,29 @@ browser.runtime.onMessage.addListener((message) => {
 
 makeSortable(strip, (order) => browser.runtime.sendMessage({ type: "reorder", order }));
 let scrolled = 0;
-let pausedUntil = 0;
+let distance = FIRST_SCROLL_DISTANCE;
+let lastScroll = 0;
+let lastSwitch = 0;
 strip.addEventListener(
   "wheel",
   (event) => {
     event.preventDefault();
-    if (event.timeStamp < pausedUntil) {
+    const { deltaX, deltaY, deltaMode, timeStamp } = event;
+    if (timeStamp - lastScroll > SCROLL_GESTURE_GAP) {
+      scrolled = 0;
+      distance = FIRST_SCROLL_DISTANCE;
+    }
+    lastScroll = timeStamp;
+    if (timeStamp - lastSwitch < SCROLL_COOLDOWN) {
       return;
     }
-    scrolled += Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-    if (Math.abs(scrolled) >= SCROLL_THRESHOLD) {
+    const delta = Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY;
+    scrolled += deltaMode === WheelEvent.DOM_DELTA_PIXEL ? delta : delta * LINE_HEIGHT;
+    if (Math.abs(scrolled) >= distance) {
       browser.runtime.sendMessage({ type: "cycle", windowId, step: Math.sign(scrolled) });
       scrolled = 0;
-      pausedUntil = event.timeStamp + SCROLL_COOLDOWN;
+      distance = NEXT_SCROLL_DISTANCE;
+      lastSwitch = timeStamp;
     }
   },
   { passive: false },

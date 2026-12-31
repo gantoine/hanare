@@ -85,8 +85,10 @@ async function renderSites() {
   const current = tab.url.startsWith("http") ? normalizeSite(new URL(tab.url).origin) : null;
   const addCurrent = element("add-current-site");
   addCurrent.hidden = !current || edited.sites.includes(current);
-  addCurrent.textContent = `Add ${current}`;
+  addCurrent.textContent = `+ ${current}`;
+  addCurrent.setAttribute("aria-label", `Add ${current}`);
   addCurrent.onclick = () => saveSites([...edited.sites, current]);
+  element("sites").hidden = edited.sites.length === 0;
   element("sites").replaceChildren(...edited.sites.map(createSiteRow));
 }
 
@@ -169,14 +171,6 @@ element("new-workspace").addEventListener("click", async () => {
   });
   openEditor(workspace, await send("state"));
   element("name").select();
-});
-element("change-name").addEventListener("click", () => {
-  editCurrent();
-  element("name").select();
-});
-element("change-icon").addEventListener("click", () => {
-  editCurrent();
-  showView("icon");
 });
 element("change-theme").addEventListener("click", editCurrent);
 element("change-sites").addEventListener("click", async () => {

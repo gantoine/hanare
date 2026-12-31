@@ -6,4 +6,4 @@ user_pref("browser.tabs.closeWindowWithLastTab", false);
 user_pref("sidebar.main.tools", "history");
 user_pref("browser.newtabpage.enabled", false);
 user_pref("browser.startup.homepage", "chrome://browser/content/blanktab.html");
-user_pref("zenfox.urlbar.floating", true);
+user_pref("zenfox.urlbar.floating", false);
