@@ -1,0 +1,22 @@
+@import url("zen/page.css");
+@import url("zen/tabs.css");
+@import url("zen/essentials.css");
+@import url("zen/folders.css");
+@import url("zen/sidebar.css");
+@import url("zen/strip.css");
+@import url("zen/space-menu.css");
+
+:root {
+  --zen-gap: 8px;
+  --zen-page-radius: 10px;
+  --zen-tab-radius: 14px;
+  --zen-tab-surface: color-mix(in srgb, currentColor 13%, transparent);
+  --zen-tab-surface-hover: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+:root[lwtheme-image] {
+  --toolbox-background-image: var(--lwt-additional-images) !important;
+  --toolbox-background-repeat: var(--lwt-background-tiling) !important;
+  --toolbox-background-position: var(--lwt-background-alignment) !important;
+  --toolbox-background-size: var(--lwt-background-size) !important;
+}

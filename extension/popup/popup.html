@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Workspaces</title>
+    <link rel="stylesheet" href="popup.css" />
+    <link rel="stylesheet" href="picker.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <main id="menu-view">
+      <button id="change-name" class="row action" type="button">Change Name…</button>
+      <button id="change-icon" class="row action" type="button">Change Icon…</button>
+      <button id="change-theme" class="row action" type="button">Theme…</button>
+      <hr />
+      <button id="unload" class="row action" type="button">Unload Space</button>
+      <button id="unload-others" class="row action" type="button">Unload All Other Spaces</button>
+      <hr />
+      <button id="new-workspace" class="row action" type="button">Create Space</button>
+      <button id="delete-current" class="row action" type="button">Delete Space</button>
+    </main>
+    <section id="editor" hidden>
+      <header>
+        <button id="back" type="button" class="square" aria-label="Back"><span class="ui" data-ui="arrow-left"></span></button>
+        <button id="icon" type="button" class="square" aria-label="Change icon" aria-expanded="false"><span class="glyph"></span></button>
+        <input id="name" aria-label="Name" maxlength="40" />
+        <button id="remove" type="button" class="square" aria-label="Delete space" title="Delete. Its tabs move to a neighboring space."><span class="ui" data-ui="trash"></span></button>
+      </header>
+      <div id="icon-view" hidden>
+        <div id="symbols"></div>
+      </div>
+      <div id="theme-view">
+        <div id="pad">
+          <div id="schemes" class="pad-actions" role="group" aria-label="Appearance">
+            <button type="button" value="auto" aria-label="Automatic"><span class="ui" data-ui="sparkles"></span></button>
+            <button type="button" value="light" aria-label="Light"><span class="ui" data-ui="face-sun"></span></button>
+            <button type="button" value="dark" aria-label="Dark"><span class="ui" data-ui="moon-stars"></span></button>
+          </div>
+          <p id="pad-hint" hidden>Click to add a color</p>
+          <div id="color-actions" class="pad-actions" role="group" aria-label="Colors">
+            <button id="add-color" type="button" aria-label="Add color"><span class="ui" data-ui="plus"></span></button>
+            <button id="remove-color" type="button" aria-label="Remove color"><span class="ui" data-ui="unpin"></span></button>
+            <button id="change-harmony" type="button" aria-label="Change color harmony"><span class="ui" data-ui="algorithm"></span></button>
+          </div>
+        </div>
+        <div id="presets">
+          <button id="previous-page" type="button" class="square" aria-label="Previous presets"><span class="ui" data-ui="arrow-left"></span></button>
+          <div id="preset-pages"></div>
+          <button id="next-page" type="button" class="square" aria-label="Next presets"><span class="ui" data-ui="arrow-right"></span></button>
+        </div>
+        <div id="controls">
+          <div id="opacity-control">
+            <svg viewBox="42 -10 334 75" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="wave-gradient" gradientUnits="userSpaceOnUse" x1="51" x2="367" y1="0" y2="0">
+                  <stop class="filled" offset="0%" />
+                  <stop class="filled edge" offset="0%" />
+                  <stop class="empty edge" offset="0%" />
+                </linearGradient>
+              </defs>
+              <path id="wave-path" />
+            </svg>
+            <input id="opacity" type="range" step="0.001" aria-label="Color strength" />
+          </div>
+          <div id="texture" role="slider" tabindex="0" aria-label="Texture" aria-valuemin="0" aria-valuemax="15">
+            <div id="texture-face"></div>
+            <div id="texture-handle"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

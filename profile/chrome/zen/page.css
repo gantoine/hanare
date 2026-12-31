@@ -1,0 +1,22 @@
+:root:not([inDOMFullscreen]) #tabbrowser-tabbox {
+  padding: 0 var(--zen-gap) var(--zen-gap);
+
+  &:is([sidebar-shown], [sidebar-panel-open]):not([sidebar-positionend]) {
+    padding-inline-start: 0;
+  }
+
+  &:is([sidebar-shown], [sidebar-panel-open])[sidebar-positionend] {
+    padding-inline-end: 0;
+  }
+}
+
+:root:not([inDOMFullscreen]) #tabbrowser-tabpanels > :not(.split-view-panel) .browserContainer {
+  border: 0 !important;
+  border-radius: var(--zen-page-radius) !important;
+  overflow: clip;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.25) !important;
+}
+
+#tabbrowser-tabpanels {
+  background: transparent !important;
+}

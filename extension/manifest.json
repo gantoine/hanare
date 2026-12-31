@@ -1,0 +1,136 @@
+{
+  "manifest_version": 3,
+  "name": "Zen Workspaces",
+  "version": "0.4.0",
+  "description": "Workspaces with per-workspace gradients for Firefox vertical tabs.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "zen-workspaces@firefox-zen.local",
+      "strict_min_version": "162.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "permissions": [
+    "tabs",
+    "tabHide",
+    "sessions",
+    "storage",
+    "theme",
+    "menus"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ],
+    "type": "module"
+  },
+  "icons": {
+    "48": "icons/icon.svg"
+  },
+  "action": {
+    "default_title": "Workspaces",
+    "default_popup": "popup/popup.html",
+    "default_icon": "icons/icon.svg",
+    "default_area": "navbar"
+  },
+  "commands": {
+    "next-workspace": {
+      "suggested_key": {
+        "default": "Alt+Shift+Right",
+        "mac": "MacCtrl+Shift+Right"
+      },
+      "description": "Next workspace"
+    },
+    "previous-workspace": {
+      "suggested_key": {
+        "default": "Alt+Shift+Left",
+        "mac": "MacCtrl+Shift+Left"
+      },
+      "description": "Previous workspace"
+    },
+    "workspace-1": {
+      "suggested_key": {
+        "default": "Alt+Shift+1",
+        "mac": "MacCtrl+1"
+      },
+      "description": "Switch to workspace 1"
+    },
+    "workspace-2": {
+      "suggested_key": {
+        "default": "Alt+Shift+2",
+        "mac": "MacCtrl+2"
+      },
+      "description": "Switch to workspace 2"
+    },
+    "workspace-3": {
+      "suggested_key": {
+        "default": "Alt+Shift+3",
+        "mac": "MacCtrl+3"
+      },
+      "description": "Switch to workspace 3"
+    },
+    "workspace-4": {
+      "suggested_key": {
+        "default": "Alt+Shift+4",
+        "mac": "MacCtrl+4"
+      },
+      "description": "Switch to workspace 4"
+    },
+    "workspace-5": {
+      "suggested_key": {
+        "default": "Alt+Shift+5",
+        "mac": "MacCtrl+5"
+      },
+      "description": "Switch to workspace 5"
+    },
+    "workspace-6": {
+      "suggested_key": {
+        "default": "Alt+Shift+6",
+        "mac": "MacCtrl+6"
+      },
+      "description": "Switch to workspace 6"
+    },
+    "workspace-7": {
+      "suggested_key": {
+        "default": "Alt+Shift+7",
+        "mac": "MacCtrl+7"
+      },
+      "description": "Switch to workspace 7"
+    },
+    "workspace-8": {
+      "suggested_key": {
+        "default": "Alt+Shift+8",
+        "mac": "MacCtrl+8"
+      },
+      "description": "Switch to workspace 8"
+    },
+    "workspace-9": {
+      "suggested_key": {
+        "default": "Alt+Shift+9",
+        "mac": "MacCtrl+9"
+      },
+      "description": "Switch to workspace 9"
+    }
+  },
+  "sidebar_action": {
+    "default_title": "Workspaces",
+    "default_panel": "strip/strip.html",
+    "default_icon": "icons/icon.svg",
+    "open_at_install": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://music.youtube.com/*"
+      ],
+      "js": [
+        "content/media.js"
+      ]
+    }
+  ]
+}

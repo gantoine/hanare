@@ -1,0 +1,17 @@
+#tabbrowser-tabs[expanded] > #pinned-tabs-container[orient="vertical"] {
+  --tab-min-height: 46px !important;
+  --tab-pinned-min-width: 64px !important;
+  --tab-height-with-margin-padding: calc(var(--tab-min-height) + 2 * var(--tab-margin-block));
+
+  .tabbrowser-tab:not([selected], [multiselected]) > .tab-stack > .tab-background {
+    background-color: var(--zen-tab-surface-hover) !important;
+  }
+
+  .tabbrowser-tab:is([selected], :hover) > .tab-stack > .tab-background {
+    background-color: color-mix(in srgb, currentColor 20%, transparent) !important;
+  }
+}
+
+#vertical-pinned-tabs-splitter {
+  opacity: 0;
+}

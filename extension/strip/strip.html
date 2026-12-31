@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Workspaces</title>
+    <link rel="stylesheet" href="strip.css" />
+    <script type="module" src="strip.js"></script>
+  </head>
+  <body>
+    <div id="cards"></div>
+    <nav id="workspaces" aria-label="Workspaces"></nav>
+    <template id="card">
+      <article>
+        <div class="heading">
+          <div class="text"><button class="title" type="button"></button><div class="artist"></div></div>
+          <button class="close" type="button" aria-label="Close" data-ui="close"></button>
+        </div>
+        <div class="timeline">
+          <span class="elapsed"></span>
+          <input class="seek" type="range" min="0" step="1" aria-label="Position" />
+          <span class="duration"></span>
+        </div>
+        <div class="buttons">
+          <button class="focus" type="button" aria-label="Go to tab"><img alt="" /></button>
+          <button class="previous" type="button" aria-label="Previous" data-ui="media-previous"></button>
+          <button class="toggle" type="button"></button>
+          <button class="next" type="button" aria-label="Next" data-ui="media-next"></button>
+          <button class="mute" type="button"></button>
+        </div>
+      </article>
+    </template>
+  </body>
+</html>

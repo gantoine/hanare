@@ -1,0 +1,93 @@
+import { PRESET_PAGES } from "../zen/presets.js";
+import { arrange, dotFor } from "../zen/palette.js";
+import { isSymbol, symbolIcon } from "./icons.js";
+
+const WORKSPACES = "workspaces";
+const TAB_WORKSPACE = "workspace";
+const ACTIVE_WORKSPACE = "activeWorkspace";
+const LAST_TABS = "lastTabs";
+const REPLACEMENT_ICONS = ["star", "briefcase", "code", "flask", "music", "planet"];
+
+function themeFromPreset({ position: [x, y], lightness, colors, type }) {
+  const { algorithm, positions } = arrange({ x, y }, colors.length, "analogous");
+  return {
+    colors: colors.map((c, index) => ({ c, lightness, type, position: positions[index] })),
+    algorithm,
+    opacity: 0.6,
+    texture: 0,
+    textureType: "grain",
+  };
+}
+
+function themeFromHexColors(hexColors) {
+  const colors = hexColors.map((hex) =>
+    dotFor([1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16))),
+  );
+  return { ...defaultTheme(0), colors, algorithm: "complementary" };
+}
+
+export function defaultTheme(index) {
+  const presets = PRESET_PAGES[5];
+  return themeFromPreset(presets[index % presets.length]);
+}
+
+export function createWorkspace({ name, icon, theme }) {
+  return { id: crypto.randomUUID(), name, icon, theme };
+}
+
+const isCurrent = ({ icon, theme }) => Boolean(theme) && isSymbol(icon);
+
+function upgrade({ colors, ...workspace }, index) {
+  return {
+    ...workspace,
+    theme: workspace.theme ?? themeFromHexColors(colors),
+    icon: isSymbol(workspace.icon)
+      ? workspace.icon
+      : symbolIcon(REPLACEMENT_ICONS[index % REPLACEMENT_ICONS.length]),
+  };
+}
+
+export async function loadWorkspaces() {
+  const { [WORKSPACES]: saved } = await browser.storage.local.get(WORKSPACES);
+  if (saved?.length) {
+    if (saved.every(isCurrent)) {
+      return saved;
+    }
+    const upgraded = saved.map(upgrade);
+    await saveWorkspaces(upgraded);
+    return upgraded;
+  }
+  const initial = [createWorkspace({ name: "Main", icon: symbolIcon("star"), theme: defaultTheme(0) })];
+  await saveWorkspaces(initial);
+  return initial;
+}
+
+export function saveWorkspaces(workspaces) {
+  return browser.storage.local.set({ [WORKSPACES]: workspaces });
+}
+
+export function getTabWorkspace(tabId) {
+  return browser.sessions.getTabValue(tabId, TAB_WORKSPACE).catch(() => undefined);
+}
+
+export function setTabWorkspace(tabId, workspaceId) {
+  return browser.sessions.setTabValue(tabId, TAB_WORKSPACE, workspaceId).catch(() => {});
+}
+
+export function getSavedActiveWorkspace(windowId) {
+  return browser.sessions.getWindowValue(windowId, ACTIVE_WORKSPACE).catch(() => undefined);
+}
+
+export function setActiveWorkspace(windowId, workspaceId) {
+  return browser.sessions.setWindowValue(windowId, ACTIVE_WORKSPACE, workspaceId);
+}
+
+export async function getLastTab(windowId, workspaceId) {
+  const lastTabs = await browser.sessions.getWindowValue(windowId, LAST_TABS);
+  return lastTabs?.[workspaceId];
+}
+
+export async function rememberLastTab(windowId, workspaceId, tabId) {
+  const lastTabs = (await browser.sessions.getWindowValue(windowId, LAST_TABS)) ?? {};
+  await browser.sessions.setWindowValue(windowId, LAST_TABS, { ...lastTabs, [workspaceId]: tabId });
+}

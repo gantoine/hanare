@@ -1,0 +1,84 @@
+:root {
+  --zen-strip-row: 37px;
+  --zen-media-card: 112px;
+  --zen-media-height: 0px;
+
+  &:has(#nav-bar toolbarbutton[label^="Workspace: "][label$=" · 1 media"]) {
+    --zen-media-height: var(--zen-media-card);
+  }
+
+  &:has(#nav-bar toolbarbutton[label^="Workspace: "][label$=" · 2 media"]) {
+    --zen-media-height: calc(2 * var(--zen-media-card));
+  }
+
+  &:has(#nav-bar toolbarbutton[label^="Workspace: "][label$=" · 3 media"]) {
+    --zen-media-height: calc(3 * var(--zen-media-card));
+  }
+}
+
+#sidebar-container[sidebar-launcher-expanded] #vertical-tabs {
+  margin-block-end: var(--zen-media-height);
+}
+
+#sidebar-container {
+  anchor-name: --zen-launcher;
+}
+
+#sidebar-box[sidebarcommand="zen-workspaces_firefox-zen_local-sidebar-action"] {
+  position: absolute !important;
+  inset-inline: anchor(--zen-launcher start) anchor(--zen-launcher end) !important;
+  inset-block: auto 0 !important;
+  z-index: 10 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: calc(var(--zen-strip-row) + var(--zen-media-height)) !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% var(--zen-media-height),
+    calc(100% - 46px) var(--zen-media-height),
+    calc(100% - 46px) 100%,
+    46px 100%,
+    46px var(--zen-media-height),
+    0 var(--zen-media-height)
+  );
+
+  :is(#sidebar-header, #sidebar-panel-header) {
+    display: none !important;
+  }
+
+  #sidebar {
+    min-width: 0 !important;
+    border-radius: 0 !important;
+    outline: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color-scheme: light !important;
+
+    @media (-moz-system-dark-theme) {
+      color-scheme: dark !important;
+    }
+  }
+
+  & + #sidebar-splitter {
+    display: none !important;
+  }
+}
+
+#sidebar-container:not([sidebar-launcher-expanded])
+  ~ #sidebar-box[sidebarcommand="zen-workspaces_firefox-zen_local-sidebar-action"] {
+  visibility: hidden !important;
+}
+
+#webext-panels-browser {
+  color-scheme: light;
+
+  @media (-moz-system-dark-theme) {
+    color-scheme: dark;
+  }
+}

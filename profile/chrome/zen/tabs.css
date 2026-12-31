@@ -1,0 +1,31 @@
+#tabbrowser-tabs[orient="vertical"][expanded] {
+  --tab-min-height: 36px !important;
+  --tab-margin-block: 2px !important;
+  --tab-padding-block-start: 0px !important;
+  --tab-padding-block-end: 0px !important;
+  --tab-border-radius: var(--zen-tab-radius) !important;
+
+  .tab-label {
+    font-size: 13.5px;
+  }
+
+  .tabbrowser-tab {
+    &:not([selected]) .tab-label-container {
+      opacity: 0.9 !important;
+    }
+
+    &:not(:hover) .tab-close-button {
+      display: none !important;
+    }
+
+    &[selected] > .tab-stack > .tab-background {
+      background-color: var(--zen-tab-surface) !important;
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.08) !important;
+      outline: none !important;
+    }
+
+    &:not([selected], [multiselected], [pinned]):hover > .tab-stack > .tab-background {
+      background-color: var(--zen-tab-surface-hover) !important;
+    }
+  }
+}

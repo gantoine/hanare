@@ -1,0 +1,53 @@
+#tabbrowser-tabs tab-group:not(:has(.tabbrowser-tab:not([hidden]))) {
+  display: none !important;
+}
+
+#tabbrowser-tabs[orient="vertical"][expanded] tab-group {
+  .tab-group-line {
+    display: none !important;
+  }
+
+  .tab-group-label-container {
+    height: 40px !important;
+    margin: 0 !important;
+    padding: 2px 9px !important;
+  }
+
+  .tab-group-label-hover-highlight {
+    width: 100% !important;
+    max-width: none !important;
+    height: 36px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: var(--zen-tab-radius) !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  .tab-group-label-container:hover .tab-group-label-hover-highlight {
+    background: var(--zen-tab-surface-hover) !important;
+  }
+
+  .tab-group-label {
+    width: 100% !important;
+    max-width: none !important;
+    height: 36px !important;
+    margin: 0 !important;
+    padding-inline: 32px 8px !important;
+    border-radius: var(--zen-tab-radius) !important;
+    background: url("chrome://global/skin/icons/folder.svg") 8px center / 16px no-repeat !important;
+    -moz-context-properties: fill, fill-opacity;
+    fill: currentColor;
+    color: inherit !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    line-height: 36px !important;
+    text-align: start !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+
+  &[collapsed] .tab-group-label {
+    opacity: 0.75;
+  }
+}

@@ -1,0 +1,41 @@
+#tabbrowser-tabs[expanded] > #tabbrowser-arrowscrollbox::before {
+  anchor-name: --zen-space-header;
+  margin-inline-end: 44px;
+  mask: linear-gradient(to right, black calc(100% - 20px), transparent);
+}
+
+:root:not([customizing]):has(#sidebar-container[sidebar-launcher-expanded]:not([hidden]) #tabbrowser-tabs[expanded]) {
+  #navigator-toolbox {
+    z-index: 1 !important;
+  }
+
+  #nav-bar #zen-workspaces_firefox-zen_local-BAP {
+    position: fixed !important;
+    top: calc(anchor(--zen-space-header top) + 2px) !important;
+    left: calc(anchor(--zen-space-header right) + 7px) !important;
+    width: 28px !important;
+    height: 28px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0.65;
+
+    &:is(:hover, [open]) {
+      opacity: 1;
+    }
+
+    .toolbarbutton-badge-stack {
+      width: 28px !important;
+      height: 28px !important;
+      padding: 6px !important;
+      border-radius: 8px !important;
+    }
+
+    .toolbarbutton-icon {
+      width: 16px !important;
+      height: 16px !important;
+      list-style-image: url("chrome://global/skin/icons/more.svg") !important;
+      -moz-context-properties: fill, fill-opacity;
+      fill: currentColor;
+    }
+  }
+}
