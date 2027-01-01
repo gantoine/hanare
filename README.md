@@ -34,6 +34,7 @@ Space Routing… in the menu lists sites that belong to a space. When a new tab 
 
 ## Pinned tabs
 
+- Closing a tab returns you to the tab you used last in that space.
 - Links from a pinned tab to another site open in a preview. Close it, or use the button below to keep it as an ordinary tab.
 - Right-click a pinned tab and choose Zen Workspaces to go back to the page you pinned, or to pin the current page instead.
 

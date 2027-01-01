@@ -8,6 +8,7 @@ import {
   getLastTab,
   getSavedActiveWorkspace,
   getTabWorkspace,
+  lastUsed,
   loadWorkspaces,
   preview,
   rememberLastTab,
@@ -327,6 +328,34 @@ export async function handleTabNavigated(tabId, url) {
   }
 }
 
+async function linkTabsByLastUse(windowId) {
+  const tabs = await browser.tabs.query({ windowId });
+  const details = await Promise.all(
+    tabs.map(async (tab) => ({
+      ...tab,
+      workspaceId: await getTabWorkspace(tab.id),
+      usedAt: await lastUsed.get(tab.id),
+    })),
+  );
+  const current = details.find(({ active }) => active);
+  if (!current) {
+    return;
+  }
+  const workspaceId =
+    (!current.pinned && current.workspaceId) || (await getActiveWorkspace(windowId)).id;
+  const previous = details
+    .filter((tab) => !tab.active && tab.usedAt && (tab.pinned || tab.workspaceId === workspaceId))
+    .toSorted((a, b) => b.usedAt - a.usedAt);
+  await browser.tabs.moveInSuccession([current, ...previous].map(({ id }) => id));
+}
+
+export async function recordTabSwitch({ previousTabId, windowId }) {
+  if (previousTabId !== undefined) {
+    await lastUsed.set(previousTabId, Date.now());
+  }
+  await linkTabsByLastUse(windowId);
+}
+
 export async function moveTabs(tabs, workspaceId) {
   const movable = tabs.filter((tab) => !tab.pinned);
   if (!movable.length) {
@@ -341,6 +370,7 @@ export async function moveTabs(tabs, workspaceId) {
   } else {
     await updateVisibility(windowId, (await getActiveWorkspace(windowId)).id);
   }
+  await linkTabsByLastUse(windowId);
 }
 
 export async function handleTabCreated({ id: tabId }) {

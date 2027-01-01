@@ -22,6 +22,7 @@ import {
   markOpenTabs,
   moveTabs,
   reconcileAllWindows,
+  recordTabSwitch,
   removeWorkspace,
   reorderWorkspaces,
   repaintWindows,
@@ -183,6 +184,7 @@ browser.pageAction.onClicked.addListener(queued(expandPreview));
 browser.menus.onClicked.addListener(queued(runMenuItem));
 browser.windows.onCreated.addListener(queued(handleWindowCreated));
 browser.tabs.onCreated.addListener(queued(handleTabCreated));
+browser.tabs.onActivated.addListener(recordTabSwitch);
 browser.tabs.onActivated.addListener(queued(handleTabActivated));
 browser.tabs.onAttached.addListener(queued(handleTabAttached));
 browser.tabs.onUpdated.addListener(
