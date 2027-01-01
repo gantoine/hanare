@@ -32,6 +32,7 @@ if is_open(PROFILE):
 
 NEW_TAB_DEFAULTS = {
     "browser.newtabpage.enabled": True,
+    "browser.newtabpage.activity-stream.testing.shouldInitializeFeeds": True,
     "browser.startup.homepage": "about:home",
 }
 
