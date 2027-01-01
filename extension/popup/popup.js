@@ -144,6 +144,7 @@ async function showMenu() {
   const state = await send("state");
   matchAppearance(state);
   currentState = state;
+  element("address-bar").setAttribute("aria-checked", String(state.isAddressBarInSidebar));
   const isOnlySpace = state.workspaces.length === 1;
   element("unload-others").disabled = isOnlySpace;
   element("delete-current").disabled = isOnlySpace;
@@ -190,6 +191,10 @@ element("add-site").addEventListener("submit", async (event) => {
     element("site").value = "";
     await saveSites([...edited.sites, site]);
   }
+});
+element("address-bar").addEventListener("click", async () => {
+  await send("address-bar", { inSidebar: !currentState.isAddressBarInSidebar });
+  window.close();
 });
 element("clear").addEventListener("click", () => runAndClose("clear"));
 document.addEventListener("dragstart", (event) => event.preventDefault());

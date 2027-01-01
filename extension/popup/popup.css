@@ -72,6 +72,11 @@ input:not([type="range"]) {
   padding-block: 7px;
 }
 
+#address-bar[aria-checked="true"]::after {
+  content: "✓";
+  margin-inline-start: auto;
+}
+
 hr {
   margin: 5px 10px;
   border: 0;

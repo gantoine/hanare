@@ -1,0 +1,119 @@
+:root:not([customizing], [inDOMFullscreen]):has(
+    #nav-bar toolbarbutton[label^="Workspace: "][label*=" · address bar in sidebar"]
+  ):has(#sidebar-container[sidebar-launcher-expanded]:not([hidden]) #tabbrowser-tabs[expanded]) {
+  --zen-bar-height: 36px;
+  --zen-page-toolbar: 0px;
+
+  #navigator-toolbox {
+    position: fixed !important;
+    top: 0;
+    left: anchor(--zen-launcher left) !important;
+    width: anchor-size(--zen-launcher width) !important;
+    height: 84px !important;
+    border: 0 !important;
+    background: none !important;
+    z-index: 3 !important;
+  }
+
+  #sidebar-container {
+    padding-top: 84px !important;
+  }
+
+  #tabbrowser-tabbox {
+    padding-top: calc(var(--zen-gap) + var(--zen-page-toolbar)) !important;
+  }
+
+  #nav-bar {
+    position: static !important;
+    height: 40px !important;
+    min-height: 0 !important;
+    padding: 0 5px 0 0 !important;
+    background: none !important;
+
+    > .titlebar-spacer,
+    toolbarspring {
+      display: none !important;
+    }
+
+    :is(#nav-bar-customization-target, #PanelUI-button, #unified-extensions-button) {
+      position: static !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    :is(#sidebar-button, #back-button, #forward-button, #reload-button, #stop-button, #unified-extensions-button, #PanelUI-menu-button) {
+      width: 27px !important;
+      min-width: 0 !important;
+      padding: 0 !important;
+
+      > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+        width: 26px !important;
+        height: 26px !important;
+        padding: 5px !important;
+      }
+    }
+
+    #stop-reload-button {
+      margin-inline-end: auto !important;
+    }
+
+    #star-button-box,
+    #identity-icon-label,
+    #trust-label {
+      display: none !important;
+    }
+  }
+
+  #urlbar-container {
+    position: absolute !important;
+    inset: 44px 9px auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: var(--zen-bar-height) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    z-index: 1;
+  }
+
+  #urlbar:not([open]) {
+    width: 100% !important;
+    height: var(--zen-bar-height) !important;
+
+    .urlbar-background {
+      border-radius: var(--zen-tab-radius) !important;
+      background-color: var(--zen-tab-surface);
+    }
+  }
+
+  #urlbar[open] {
+    position: fixed !important;
+    top: 44px !important;
+    left: calc(anchor(--zen-launcher left) + 9px) !important;
+    width: min(640px, 60vw) !important;
+  }
+
+  &:has(#tabbrowser-tabbox[sidebar-positionend]) #urlbar[open] {
+    left: auto !important;
+    right: calc(anchor(--zen-launcher right) + 9px) !important;
+  }
+
+  &:has(#PersonalToolbar:not([collapsed])) {
+    --zen-page-toolbar: 28px;
+  }
+
+  #PersonalToolbar:not([collapsed]) {
+    position: fixed !important;
+    top: 4px;
+    left: anchor(--zen-page left);
+    width: anchor-size(--zen-page width);
+    height: 28px;
+    background: none !important;
+  }
+
+  #notifications-toolbar {
+    position: fixed !important;
+    top: calc(var(--zen-gap) + var(--zen-page-toolbar));
+    left: anchor(--zen-page left);
+    width: anchor-size(--zen-page width);
+  }
+}

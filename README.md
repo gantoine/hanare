@@ -7,7 +7,9 @@ Zen-style workspaces and styling for regular Firefox (162 or later).
 
 ## Try it
 
-    python3 scripts/preview.py
+You need [uv](https://docs.astral.sh/uv/).
+
+    uv run scripts/preview.py
 
 This opens Firefox with a separate profile, so your own profile isn't touched.
 
@@ -23,6 +25,10 @@ The first time tabs are hidden, Firefox asks about it. Choose "Keep Tabs Hidden"
 ## Spaces menu
 
 Click … next to the space's name to rename, clear, unload, create or delete spaces. Clearing closes the space's tabs except folders and pinned tabs, and Cmd+Shift+T brings them back. When the sidebar is collapsed, the button is in the toolbar. Click the icons at the bottom of the sidebar to switch, and scroll over them to move to the next one, and drag them to reorder. With an icon focused, Option+Left or Right moves it. Unloading frees the memory of a space's tabs in that window; they load again when you open them.
+
+## Address bar
+
+The address bar is at the top. To move it and the toolbar buttons into the sidebar, click … and choose Address Bar in Sidebar. Choose it again to move them back. They also return to the top while the sidebar is collapsed.
 
 ## Create menu
 
@@ -64,7 +70,7 @@ Change them in `about:addons`, under the gear menu.
 
 The tests use a sidebar on the left. Set `SIDEBAR=right` to test the right.
 
-    for suite in workspaces strip picker media unload space_menu tabs; do python3 tests/test_$suite.py; done
+    for suite in tests/test_*.py; do uv run "$suite"; done
 
 ## License
 

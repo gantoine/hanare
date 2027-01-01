@@ -1,3 +1,4 @@
+import { isAddressBarInSidebar, setAddressBarInSidebar } from "./lib/address-bar.js";
 import { copyTab, isCopyCommand } from "./lib/clipboard.js";
 import { drawMenuIcon } from "./lib/draw.js";
 import { resetPinnedTab, rememberPinnedPages, savePinnedPage } from "./lib/pinned.js";
@@ -23,6 +24,7 @@ import {
   moveTabs,
   reconcileAllWindows,
   recordTabSwitch,
+  refreshTitles,
   removeWorkspace,
   reorderWorkspaces,
   repaintWindows,
@@ -146,6 +148,7 @@ const requests = {
     activeId: (await getActiveWorkspace(windowId)).id,
     scheme: await getScheme(),
     isDark: await isDarkScheme(),
+    isAddressBarInSidebar: await isAddressBarInSidebar(),
   }),
   switch: ({ windowId, workspaceId }) => switchWorkspace(windowId, workspaceId),
   add: ({ windowId, details }) => addWorkspace(windowId, details),
@@ -153,6 +156,10 @@ const requests = {
   scheme: async ({ scheme }) => {
     await setScheme(scheme);
     await repaintWindows();
+  },
+  "address-bar": async ({ inSidebar }) => {
+    await setAddressBarInSidebar(inSidebar);
+    await refreshTitles();
   },
   "system-scheme": async ({ isDark }) => {
     if (await recordSystemScheme(isDark)) {

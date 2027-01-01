@@ -1,3 +1,4 @@
+import { isAddressBarInSidebar } from "./address-bar.js";
 import { drawHeader, drawIcon } from "./draw.js";
 import { findRoute } from "./routing.js";
 import { isDarkScheme } from "./scheme.js";
@@ -22,7 +23,6 @@ const ACTIVATION_ATTEMPTS = 3;
 const NEW_TAB_PAGES = ["about:newtab", "about:home"];
 const BLANK_PAGES = [...NEW_TAB_PAGES, "about:blank"];
 const NO_GROUP = -1;
-const openedBlank = new Set();
 
 function find(workspaces, workspaceId) {
   return workspaces.find(({ id }) => id === workspaceId);
@@ -49,7 +49,12 @@ async function windowTitle(windowId, { name }) {
   const { [key]: count } = await browser.storage.session.get(key);
   const [activeTab] = await browser.tabs.query({ windowId, active: true });
   const isPreview = activeTab && (await preview.get(activeTab.id));
-  return [`Workspace: ${name}`, isPreview && "preview", count && `${count} media`]
+  return [
+    `Workspace: ${name}`,
+    (await isAddressBarInSidebar()) && "address bar in sidebar",
+    isPreview && "preview",
+    count && `${count} media`,
+  ]
     .filter(Boolean)
     .join(" · ");
 }
@@ -71,6 +76,11 @@ async function paintWindow(windowId, workspace) {
 async function refreshTitle(windowId) {
   const workspace = await getActiveWorkspace(windowId);
   await browser.action.setTitle({ windowId, title: await windowTitle(windowId, workspace) });
+}
+
+export async function refreshTitles() {
+  const windows = await browser.windows.getAll({ windowTypes: ["normal"] });
+  await Promise.all(windows.map(({ id }) => refreshTitle(id)));
 }
 
 export async function setMediaCount(windowId, count) {
@@ -223,20 +233,9 @@ async function discardTabs(tabs) {
   await browser.tabs.discard(loaded.map(({ id }) => id));
 }
 
-async function moveBelowFolders({ id, windowId }, workspaceId) {
-  const others = (await tabsWithWorkspace(windowId)).filter(
-    (tab) => tab.workspaceId === workspaceId && tab.id !== id,
-  );
-  const firstLoose = others.find((tab) => (tab.groupId ?? NO_GROUP) === NO_GROUP);
-  if (firstLoose) {
-    await browser.tabs.move(id, { windowId, index: firstLoose.index });
-  }
-}
-
 export async function createTab(windowId, workspaceId) {
   const created = await browser.tabs.create({ windowId });
   await setTabWorkspace(created.id, workspaceId);
-  await moveBelowFolders(created, workspaceId);
   return created.id;
 }
 
@@ -307,10 +306,6 @@ export async function expandPreview({ id, windowId }) {
 }
 
 export async function handleTabNavigated(tabId, url) {
-  if (openedBlank.delete(tabId) && NEW_TAB_PAGES.includes(url)) {
-    const tab = await browser.tabs.get(tabId);
-    await moveBelowFolders(tab, await getTabWorkspace(tabId));
-  }
   if (await preview.get(tabId)) {
     await browser.pageAction.show(tabId);
   }
@@ -382,11 +377,6 @@ export async function handleTabCreated({ id: tabId }) {
   const workspaceId = await getTabWorkspace(tabId);
   if (!find(await loadWorkspaces(), workspaceId)) {
     await setTabWorkspace(tabId, active.id);
-    if (NEW_TAB_PAGES.includes(tab.url)) {
-      await moveBelowFolders(tab, active.id);
-    } else if (tab.url === "about:blank") {
-      openedBlank.add(tabId);
-    }
   } else if (workspaceId !== active.id && !tab.active) {
     await browser.tabs.hide(tabId);
   }

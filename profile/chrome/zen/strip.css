@@ -84,21 +84,7 @@
 #sidebar-container[sidebar-launcher-expanded]:has(
     ~ #sidebar-box[sidebarcommand="zen-workspaces_firefox-zen_local-sidebar-action"]:not([hidden])
   ) {
-  #vertical-tabs-newtab-button {
-    display: none !important;
-  }
-
-  #tabbrowser-arrowscrollbox-periphery {
-    display: flex !important;
-    order: -1;
-  }
-
-  .tabbrowser-tab:not([pinned]) {
-    scroll-margin-block-start: 44px;
-  }
-
-  #tabs-newtab-button {
-    display: flex !important;
+  :is(#tabs-newtab-button, #vertical-tabs-newtab-button) {
     position: static !important;
     justify-content: start !important;
     gap: 10px;
@@ -108,7 +94,6 @@
     padding: 0 8px !important;
     border-radius: var(--zen-tab-radius) !important;
     opacity: 0.8;
-    flex: 1;
 
     &:hover {
       background: var(--zen-tab-surface-hover) !important;
