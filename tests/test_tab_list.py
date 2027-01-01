@@ -37,6 +37,16 @@ class TabListTest(unittest.TestCase):
             return [x, y, document.elementFromPoint(x, y)?.closest("toolbarbutton")?.id];
             """, button)
         self.assertEqual(hit, button)
+        row, tab = self.firefox.chrome(
+            """
+            const edges = element => {
+              const box = element.getBoundingClientRect();
+              return [box.left, box.right, box.height];
+            };
+            return [document.getElementById(args[0]), gBrowser.visibleTabs[0].querySelector(".tab-background")].map(edges);
+            """, button)
+        for actual, expected in zip(row, tab):
+            self.assertAlmostEqual(actual, expected, delta=1.5)
         self.firefox.click("chrome", x, y)
         time.sleep(1.2)
 
@@ -50,6 +60,44 @@ class TabListTest(unittest.TestCase):
               - gBrowser.tabs.at(-1).getBoundingClientRect().bottom;
             """, BUTTON)
         self.assertTrue(0 <= gap <= 12, gap)
+        if directory := os.environ.get("SCREENSHOTS"):
+            self.firefox.screenshot(f"{directory}/short_list.png")
+
+    def click_tab(self, label):
+        x, y = self.firefox.chrome(
+            """
+            const tab = gBrowser.tabs.find(t => t.label === args[0]);
+            tab.scrollIntoView({ block: "nearest", behavior: "instant" });
+            const box = tab.getBoundingClientRect();
+            return [box.x + box.width / 2, box.y + box.height / 2];
+            """, label)
+        self.firefox.click("chrome", x, y)
+        time.sleep(0.6)
+        return self.firefox.chrome("return [gBrowser.selectedTab.label, gBrowser.tabs.length]")
+
+    def test_clicking_a_tab_selects_it(self):
+        self.add("alpha", "beta")
+        self.firefox.chrome("gBrowser.pinTab(gBrowser.addTrustedTab('data:text/html,<title>pinned</title>'))")
+        time.sleep(0.8)
+        for label in ("alpha", "beta", "New Tab", "pinned", "alpha"):
+            self.assertEqual(self.click_tab(label), [label, 4])
+        self.firefox.chrome("gBrowser.addTabGroup([gBrowser.tabs.find(t => t.label === 'beta')], { label: 'folder' })")
+        time.sleep(0.6)
+        for label in ("beta", "alpha"):
+            self.assertEqual(self.click_tab(label), [label, 4])
+        x, y = self.firefox.chrome(
+            """
+            const box = gBrowser.tabGroups[0].querySelector(".tab-group-label").getBoundingClientRect();
+            return [box.x + box.width / 2, box.y + box.height / 2];
+            """)
+        self.firefox.click("chrome", x, y)
+        time.sleep(0.6)
+        self.assertEqual(self.firefox.chrome("return [gBrowser.tabGroups[0].collapsed, gBrowser.tabs.length]"), [True, 4])
+
+    def test_clicking_tabs_in_a_long_list(self):
+        self.add(*(f"tab {number}" for number in range(30)))
+        for label in ("tab 29", "tab 15", "tab 0"):
+            self.assertEqual(self.click_tab(label), [label, 31])
 
     def test_links_still_open_beside_their_page(self):
         self.add("alpha", "beta")

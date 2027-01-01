@@ -86,6 +86,14 @@ class AddressBarTest(unittest.TestCase):
         self.assertEqual(self.toggle(), "false")
         self.picture("sidebar")
         self.assert_in_sidebar()
+        x, y = self.firefox.chrome(
+            """
+            const box = gBrowser.tabs.find(t => t.label === "alpha").getBoundingClientRect();
+            return [box.x + box.width / 2, box.y + box.height / 2];
+            """)
+        self.firefox.click("chrome", x, y)
+        time.sleep(0.6)
+        self.assertEqual(self.firefox.chrome("return gBrowser.selectedTab.label"), "alpha")
         self.assertEqual(self.toggle(), "true")
         self.picture("top")
         self.assert_on_top()

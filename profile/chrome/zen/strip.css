@@ -84,8 +84,13 @@
 #sidebar-container[sidebar-launcher-expanded]:has(
     ~ #sidebar-box[sidebarcommand="zen-workspaces_firefox-zen_local-sidebar-action"]:not([hidden])
   ) {
+  #tabs-newtab-button {
+    flex: 1;
+  }
+
   :is(#tabs-newtab-button, #vertical-tabs-newtab-button) {
-    position: static !important;
+    position: relative !important;
+    inset: auto !important;
     justify-content: start !important;
     gap: 10px;
     width: auto !important;
