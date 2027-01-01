@@ -1,13 +1,19 @@
-# zenfox
+<div align="center">
+  <img src="extension/icons/icon.svg" height="180" alt="Zenfox logo">
 
-Zen-style workspaces and styling for regular Firefox (162 or later).
+  <h1>Zenfox</h1>
+
+  <h3>Zen-style workspaces and styling for regular Firefox.</h3>
+</div>
+
+Zenfox needs Firefox 162 or later. It has two parts:
 
 - `extension/`: workspaces, each with its own tabs, icon and theme
 - `profile/`: Firefox settings (`user.js`) and CSS (`userChrome.css`)
 
 ## Try it
 
-You need [uv](https://docs.astral.sh/uv/).
+You need [uv](https://docs.astral.sh/uv/). Then run:
 
     uv run scripts/preview.py
 
@@ -23,11 +29,20 @@ Download both files from the [latest release](https://github.com/gantoine/zenfox
 
 To update, do the same with the newer files. Your spaces and settings are kept.
 
-The first time tabs are hidden, Firefox asks about it. Choose "Keep Tabs Hidden".
+The first time the extension hides tabs, Firefox asks whether to keep them hidden. Choose "Keep Tabs Hidden".
 
 ## Spaces menu
 
-Click … next to the space's name to rename, clear, unload, create or delete spaces. While the sidebar is collapsed, click the space's icon in the toolbar instead. Clearing closes the space's tabs except folders and pinned tabs, and Cmd+Shift+T brings them back. Click the icons at the bottom of the sidebar to switch, and scroll over them to move to the next one, and drag them to reorder. With an icon focused, Option+Left or Right moves it. Drag a tab, or several selected tabs, onto another space's icon to move them there. Unloading frees the memory of a space's tabs in that window; they load again when you open them.
+Click … next to the space's name to rename, clear, unload, create or delete spaces. While the sidebar is collapsed, click the space's icon in the toolbar instead.
+
+- Clearing a space closes its tabs, except pinned tabs and tabs in folders. Cmd+Shift+T brings them back.
+- Unloading a space frees the memory its tabs use in that window. The tabs load again when you open them.
+
+Each space has an icon at the bottom of the sidebar:
+
+- Click an icon to switch to that space, or scroll over the icons to move to the next or previous one.
+- Drag an icon to reorder the spaces. When an icon is focused, Option+Left or Option+Right also moves it.
+- Drag a tab, or several selected tabs, onto another space's icon to move them there.
 
 ## Settings
 
@@ -35,13 +50,13 @@ Click … and choose Settings… to change:
 
 - Toolbar layout: a single toolbar puts the address bar in the sidebar, and multiple toolbars keep it on top
 - Whether the tab list has a New Tab button, and whether it and new tabs go above the other tabs
-- Whether … always shows
+- Whether the … button is always visible
 - Which tab you go to after closing one
 - Whether links from pinned tabs open in a preview
 
-The page is also in `about:addons`, under the extension's Preferences. These settings apply to every space.
+You can also open the settings from `about:addons`, under the extension's Preferences. They apply to every space.
 
-With the address bar in the sidebar, the toolbar buttons move there too. They return to the top while the sidebar is collapsed.
+When the address bar is in the sidebar, the toolbar buttons move there too. They return to the top while the sidebar is collapsed.
 
 ## Create menu
 
@@ -49,33 +64,33 @@ Click + at the bottom of the sidebar to create a space, a folder or a new tab. A
 
 ## Space Routing
 
-Space Routing… in the menu lists sites that belong to a space. When a new tab opens one of them, it moves there. Tabs that already show a page and previews stay where they are.
+Space Routing… in the menu lists sites that belong to a space. When a new tab opens one of these sites, the tab moves to that space. Previews and tabs that already show a page stay where they are.
 
 ## Pinned tabs
 
 - Closing a tab returns you to the tab you used last in that space.
-- Links from a pinned tab to another site open in a preview. Close it, or use the button below to keep it as an ordinary tab.
-- Right-click a pinned tab and choose Zenfox to go back to the page you pinned, or to pin the current page instead.
+- Links from a pinned tab to another site open in a preview. Close the preview, or click the button below the close button to keep it as an ordinary tab.
+- Right-click a pinned tab and open the Zenfox submenu to go back to the page you pinned, or to pin the current page instead.
 
 ## Themes
 
-Choose Theme… in that menu.
+Click … next to the space's name and choose Theme… to change the space's colors and texture.
 
-- Drag the large dot to change the colors, and click the pad to move it there. Right-click a dot to remove one.
+- Drag the large dot to change the colors, or click anywhere on the pad to move the dot there. Right-click a dot to remove one.
 - The slider sets the color strength.
 - Drag the handle around the dial to set the texture strength, and click the dial to change the texture.
 
 ## Shortcuts on macOS
 
-- Ctrl+1 to Ctrl+9: switch to that workspace
-- Ctrl+Shift+Right or Left: next or previous workspace
+- Ctrl+1 to Ctrl+9: switch to the space in that position
+- Ctrl+Shift+Right or Ctrl+Shift+Left: next or previous space
 - Cmd+Shift+K: clear the space's unpinned tabs
 
 Change them in `about:addons`, under the gear menu.
 
 ## Test
 
-The tests use a sidebar on the left. Set `SIDEBAR=right` to test the right.
+The tests put the sidebar on the left. Set `SIDEBAR=right` to test with it on the right.
 
     for suite in tests/test_*.py; do uv run "$suite"; done
 
@@ -87,7 +102,7 @@ The tests use a sidebar on the left. Set `SIDEBAR=right` to test the right.
 
        git tag 0.7.1 && git push origin 0.7.1
 
-The workflow has Mozilla sign the extension as unlisted, so it isn't in the add-on store, and publishes a release with the files above. It needs the repository secrets `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET` from [addons.mozilla.org](https://addons.mozilla.org/developers/addon/api/key/).
+The tag starts a workflow that has Mozilla sign the extension as unlisted, so it isn't in the add-on store. The workflow then publishes a release with the two files listed under [Install](#install). It needs the repository secrets `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET` from [addons.mozilla.org](https://addons.mozilla.org/developers/addon/api/key/).
 
 Mozilla signs each version only once. If signing worked but a later step failed, download the signed file from Mozilla or raise the version.
 

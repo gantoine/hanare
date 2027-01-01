@@ -1,4 +1,4 @@
-// Firefox shows pages only this type while a tab is dragged. Folders don't have it.
+// While a tab is dragged, this is the only data type Firefox shows to pages. Dragged folders don't have it.
 const TAB_TYPE = "text/x-moz-text-internal";
 
 export function acceptTabs(list, onDrop) {
