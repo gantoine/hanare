@@ -12,11 +12,6 @@
   <img src=".github/images/screenshot.png" alt="A Firefox window with a gradient theme. The sidebar shows pinned tabs, the tabs of the Travel space and the icons of four spaces.">
 </p>
 
-Hanare needs Firefox 162 or later. It has two parts:
-
-- `extension/`: spaces, each with its own tabs, icon and theme
-- `profile/`: Firefox settings (`user.js`) and CSS (`userChrome.css`)
-
 ## Try it
 
 You need [uv](https://docs.astral.sh/uv/). Then run:
