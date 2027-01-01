@@ -1,12 +1,9 @@
 <h1 align="center">
   <img src="extension/icons/icon.svg" height="128" alt=""><br>
   Hanare<br>
-  <sup><sub>Zen-style spaces and styling for vanilla Firefox</sub></sup>
-</h1>
-
-<p align="center">
+  <sup><sub>Zen-style spaces and styling for vanilla Firefox</sub></sup><br>
   <a href="https://addons.mozilla.org/firefox/addon/hanare@gantoine.com/"><img src=".github/images/add-to-firefox.svg" height="44" alt="Add to Firefox"></a>
-</p>
+</h1>
 
 <p align="center">
   <img src=".github/images/screenshot.png" alt="A Firefox window with a gradient theme. The sidebar shows pinned tabs, the tabs of the Travel space and the icons of four spaces.">
