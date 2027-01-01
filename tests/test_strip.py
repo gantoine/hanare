@@ -6,7 +6,7 @@ import zlib
 
 from marionette import Firefox
 
-PANEL = "zen-workspaces_firefox-zen_local-sidebar-action"
+PANEL = "zenfox_gantoine_com-sidebar-action"
 BUTTON_PITCH = 32
 
 
@@ -87,8 +87,8 @@ class StripTest(unittest.TestCase):
             """
             return [...document.querySelectorAll("#nav-bar toolbarbutton")]
               .map(button => button.getAttribute("label") ?? "")
-              .find(label => label.startsWith("Workspace: "))
-              ?.replace("Workspace: ", "");
+              .find(label => label.startsWith("Space: "))
+              ?.replace("Space: ", "");
             """
         )
 

@@ -6,7 +6,7 @@ from marionette import Firefox
 
 BUTTONS = ["sidebar-button", "back-button", "forward-button", "reload-button", "unified-extensions-button",
            "PanelUI-menu-button"]
-MENU = "zen-workspaces_firefox-zen_local-BAP"
+MENU = "zenfox_gantoine_com-BAP"
 
 
 class AddressBarTest(unittest.TestCase):

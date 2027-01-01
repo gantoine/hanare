@@ -5,8 +5,8 @@ import unittest
 from marionette import ADDON_ID, Firefox
 from pages import serve
 
-ACTION = "zen-workspaces_firefox-zen_local-BAP"
-EXPAND = "pageAction-urlbar-zen-workspaces_firefox-zen_local"
+ACTION = "zenfox_gantoine_com-BAP"
+EXPAND = "pageAction-urlbar-zenfox_gantoine_com"
 
 
 class TabsTest(unittest.TestCase):
@@ -153,41 +153,6 @@ class TabsTest(unittest.TestCase):
         self.open("/routed/deeper", "127.0.0.1")
         self.assertIn("New Space", self.title())
         self.assertEqual(self.selected(), self.url("/routed/deeper", "127.0.0.1"))
-
-    def press_shortcut(self, letter):
-        self.firefox.chrome(
-            """
-            const tip = Cc["@mozilla.org/text-input-processor;1"].createInstance(Ci.nsITextInputProcessor);
-            tip.beginInputTransactionForTests(window);
-            const keys = ["Control", "Shift"].map(key => new KeyboardEvent("", { key, code: key + "Left" }));
-            keys.forEach(key => tip.keydown(key));
-            const shortcut = new KeyboardEvent("", {
-              key: args[0], code: "Key" + args[0], keyCode: args[0].charCodeAt(0),
-            });
-            tip.keydown(shortcut);
-            tip.keyup(shortcut);
-            keys.reverse().forEach(key => tip.keyup(key));
-            """, letter)
-        time.sleep(1)
-
-    def clipboard(self):
-        return self.firefox.chrome(
-            """
-            const data = Cc["@mozilla.org/widget/transferable;1"].createInstance(Ci.nsITransferable);
-            data.init(null);
-            data.addDataFlavor("text/plain");
-            Services.clipboard.getData(data, Services.clipboard.kGlobalClipboard);
-            const value = {};
-            data.getTransferData("text/plain", value);
-            return value.value.QueryInterface(Ci.nsISupportsString).data;
-            """)
-
-    def test_copying_the_address(self):
-        self.open("/copy_(me)")
-        self.press_shortcut("C")
-        self.assertEqual(self.clipboard(), self.url("/copy_(me)"))
-        self.press_shortcut("M")
-        self.assertEqual(self.clipboard(), f"[/copy_(me)]({self.url('/copy_%28me%29')})")
 
     def test_new_tab_keeps_the_firefox_page_and_toolbar(self):
         measure = """

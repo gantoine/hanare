@@ -51,7 +51,7 @@ async function windowTitle(windowId, { name }) {
   const [activeTab] = await browser.tabs.query({ windowId, active: true });
   const isPreview = activeTab && (await preview.get(activeTab.id));
   return [
-    `Workspace: ${name}${await getStyleMarkers()}`,
+    `Space: ${name}${await getStyleMarkers()}`,
     isPreview && "preview",
     count && `${count} media`,
   ]

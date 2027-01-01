@@ -2,7 +2,7 @@
   anchor-name: --zen-page;
 }
 
-:root:not([inDOMFullscreen]):has(#nav-bar toolbarbutton[label^="Workspace: "][label*=" · preview"]) {
+:root:not([inDOMFullscreen]):has(#nav-bar toolbarbutton[label^="Space: "][label*=" · preview"]) {
   #navigator-toolbox {
     z-index: 3 !important;
   }
@@ -11,7 +11,7 @@
     z-index: 3 !important;
   }
 
-  #pageAction-urlbar-zen-workspaces_firefox-zen_local > .urlbar-icon {
+  #pageAction-urlbar-zenfox_gantoine_com > .urlbar-icon {
     list-style-image: url("chrome://browser/skin/fullscreen.svg") !important;
     -moz-context-properties: fill, fill-opacity;
     fill: currentColor;
@@ -26,7 +26,7 @@
     contain: none !important;
   }
 
-  #urlbar:not([open]) #pageAction-urlbar-zen-workspaces_firefox-zen_local,
+  #urlbar:not([open]) #pageAction-urlbar-zenfox_gantoine_com,
   #tabbrowser-tabs .tabbrowser-tab[selected] .tab-close-button {
     display: flex !important;
     position: fixed !important;
@@ -48,12 +48,12 @@
     top: calc(anchor(--zen-page top) + 28px) !important;
   }
 
-  #urlbar:not([open]) #pageAction-urlbar-zen-workspaces_firefox-zen_local {
+  #urlbar:not([open]) #pageAction-urlbar-zenfox_gantoine_com {
     top: calc(anchor(--zen-page top) + 72px) !important;
   }
 }
 
-:root:has(#nav-bar toolbarbutton[label^="Workspace: "][label*=" · preview"]) #tabbrowser-tabs .tabbrowser-tab[selected] .tab-content {
+:root:has(#nav-bar toolbarbutton[label^="Space: "][label*=" · preview"]) #tabbrowser-tabs .tabbrowser-tab[selected] .tab-content {
   contain: size !important;
   z-index: 4 !important;
 }

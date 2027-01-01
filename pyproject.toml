@@ -1,0 +1,9 @@
+[project]
+name = "zenfox"
+version = "0"
+description = "Preview script and tests for the zenfox Firefox extension"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv]
+package = false

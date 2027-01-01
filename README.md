@@ -27,7 +27,7 @@ The first time tabs are hidden, Firefox asks about it. Choose "Keep Tabs Hidden"
 
 ## Spaces menu
 
-Click the space's icon in the toolbar, or … next to the space's name, to rename, clear, unload, create or delete spaces. Clearing closes the space's tabs except folders and pinned tabs, and Cmd+Shift+T brings them back. Click the icons at the bottom of the sidebar to switch, and scroll over them to move to the next one, and drag them to reorder. With an icon focused, Option+Left or Right moves it. Unloading frees the memory of a space's tabs in that window; they load again when you open them.
+Click … next to the space's name to rename, clear, unload, create or delete spaces. While the sidebar is collapsed, click the space's icon in the toolbar instead. Clearing closes the space's tabs except folders and pinned tabs, and Cmd+Shift+T brings them back. Click the icons at the bottom of the sidebar to switch, and scroll over them to move to the next one, and drag them to reorder. With an icon focused, Option+Left or Right moves it. Unloading frees the memory of a space's tabs in that window; they load again when you open them.
 
 ## Settings
 
@@ -55,7 +55,7 @@ Space Routing… in the menu lists sites that belong to a space. When a new tab 
 
 - Closing a tab returns you to the tab you used last in that space.
 - Links from a pinned tab to another site open in a preview. Close it, or use the button below to keep it as an ordinary tab.
-- Right-click a pinned tab and choose Zen Workspaces to go back to the page you pinned, or to pin the current page instead.
+- Right-click a pinned tab and choose Zenfox to go back to the page you pinned, or to pin the current page instead.
 
 ## Themes
 
@@ -74,8 +74,6 @@ YouTube and YouTube Music get full controls above the workspace icons. Other tab
 - Ctrl+1 to Ctrl+9: switch to that workspace
 - Ctrl+Shift+Right or Left: next or previous workspace
 - Cmd+Shift+K: clear the space's unpinned tabs
-- Ctrl+Shift+C: copy the address
-- Ctrl+Shift+M: copy the address as a Markdown link
 
 Change them in `about:addons`, under the gear menu.
 

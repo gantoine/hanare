@@ -81,7 +81,7 @@ class MediaTest(unittest.TestCase):
             """
             return [...document.querySelectorAll("#nav-bar toolbarbutton")]
               .map(button => button.getAttribute("label") ?? "")
-              .find(label => label.startsWith("Workspace: "));
+              .find(label => label.startsWith("Space: "));
             """)
 
     @classmethod

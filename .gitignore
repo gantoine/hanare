@@ -6,3 +6,4 @@ __pycache__/
 signed/
 .env
 web-ext-artifacts/
+.venv/

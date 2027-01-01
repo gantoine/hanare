@@ -10,7 +10,9 @@ if [[ -z "$profile" || ! -f "$profile/prefs.js" ]]; then
   exit 1
 fi
 
-if lsof -- "$profile/.parentlock" >/dev/null 2>&1; then
+# Programs Firefox starts, such as adb, can keep the lock file open after it quits.
+holders="$(lsof -Fc -- "$profile/.parentlock" 2>/dev/null || true)"
+if grep -qi '^cfirefox' <<<"$holders"; then
   echo "Quit Firefox first, then run this again." >&2
   exit 1
 fi

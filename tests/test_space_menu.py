@@ -4,7 +4,7 @@ import unittest
 
 from marionette import Firefox
 
-BUTTON = "zen-workspaces_firefox-zen_local-BAP"
+BUTTON = "zenfox_gantoine_com-BAP"
 
 
 class SpaceMenuTest(unittest.TestCase):
@@ -46,9 +46,10 @@ class SpaceMenuTest(unittest.TestCase):
         self.assertLess(abs(left + panel_width / 2 - x), 260, place)
         time.sleep(0.5)
 
-    def test_1_menu_opens_from_the_toolbar_and_the_space_name(self):
-        self.assertLess(self.find("toolbar")[1], 40)
-        self.assert_opens_from("toolbar")
+    def test_1_button_shows_only_next_to_the_space_name(self):
+        button, sidebar = self.find("toolbar"), self.find("sidebar")
+        self.assertLess(abs(button[0] - sidebar[0]), 20)
+        self.assertLess(abs(button[1] - sidebar[1]), 20)
         self.assert_opens_from("sidebar")
 
     def test_2_dots_follow_the_header(self):
@@ -64,6 +65,7 @@ class SpaceMenuTest(unittest.TestCase):
         toggle = "document.getElementById('sidebar-button').click()"
         self.firefox.chrome(toggle)
         time.sleep(1.2)
+        self.assertLess(self.find("toolbar")[1], 40)
         self.assert_opens_from("toolbar")
         self.assertFalse(self.find("sidebar")[2])
         self.firefox.chrome(toggle)

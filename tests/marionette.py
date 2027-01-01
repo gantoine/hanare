@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FIREFOX = os.environ.get("FIREFOX_BIN", "/Applications/Firefox.app/Contents/MacOS/firefox")
-ADDON_ID = "zen-workspaces@firefox-zen.local"
+ADDON_ID = "zenfox@gantoine.com"
 
 
 def free_port():

@@ -1,4 +1,3 @@
-import { copyTab, isCopyCommand } from "./lib/clipboard.js";
 import { drawMenuIcon } from "./lib/draw.js";
 import {
   forgetPinnedPage,
@@ -117,10 +116,6 @@ async function startAfterEnabling() {
 }
 
 async function runCommand(command, tab) {
-  if (isCopyCommand(command)) {
-    await copyTab(command, tab);
-    return;
-  }
   const windowId = tab?.windowId ?? (await browser.windows.getLastFocused()).id;
   if (command === "clear-tabs") {
     await clearTabs(windowId, (await getActiveWorkspace(windowId)).id);
@@ -200,9 +195,7 @@ const requests = {
 browser.runtime.onInstalled.addListener(queued(start));
 browser.runtime.onStartup.addListener(queued(start));
 browser.commands.onCommand.addListener((command, tab) => {
-  if (!isCopyCommand(command)) {
-    browser.sidebarAction.open().catch(() => {});
-  }
+  browser.sidebarAction.open().catch(() => {});
   queued(runCommand)(command, tab);
 });
 browser.menus.onShown.addListener(adaptMenu);

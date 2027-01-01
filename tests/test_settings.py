@@ -4,7 +4,7 @@ import unittest
 
 from marionette import Firefox
 
-MENU = "zen-workspaces_firefox-zen_local-BAP"
+MENU = "zenfox_gantoine_com-BAP"
 
 
 class SettingsTest(unittest.TestCase):
@@ -107,7 +107,7 @@ class SettingsTest(unittest.TestCase):
         self.assertEqual(self.firefox.chrome("return gBrowser.selectedTab.label"), "alpha")
 
     def test_dots_on_hover(self):
-        opacity = "return Number(getComputedStyle(document.getElementById(args[0]), '::after').opacity)"
+        opacity = "return Number(getComputedStyle(document.getElementById(args[0])).opacity)"
         self.assertGreater(self.firefox.chrome(opacity, MENU), 0.5)
         self.firefox.choose_setting("alwaysShowMenuButton", False)
         self.firefox.pointer("chrome", {"type": "pointerMove", "x": 800, "y": 400})

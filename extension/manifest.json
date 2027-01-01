@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "Zen Workspaces",
-  "version": "0.7.0",
-  "description": "Workspaces with per-workspace gradients for Firefox vertical tabs.",
+  "name": "Zenfox",
+  "version": "0.1.0",
+  "description": "Spaces with their own gradients for Firefox vertical tabs.",
   "browser_specific_settings": {
     "gecko": {
-      "id": "zen-workspaces@firefox-zen.local",
+      "id": "zenfox@gantoine.com",
       "strict_min_version": "162.0",
       "data_collection_permissions": {
         "required": [
@@ -20,8 +20,7 @@
     "sessions",
     "storage",
     "theme",
-    "menus",
-    "clipboardWrite"
+    "menus"
   ],
   "background": {
     "scripts": [
@@ -33,7 +32,7 @@
     "48": "icons/icon.svg"
   },
   "action": {
-    "default_title": "Workspaces",
+    "default_title": "Spaces",
     "default_popup": "popup/popup.html",
     "default_icon": "icons/icon.svg",
     "default_area": "navbar"
@@ -44,102 +43,88 @@
         "default": "Alt+Shift+Right",
         "mac": "MacCtrl+Shift+Right"
       },
-      "description": "Next workspace"
+      "description": "Next space"
     },
     "previous-workspace": {
       "suggested_key": {
         "default": "Alt+Shift+Left",
         "mac": "MacCtrl+Shift+Left"
       },
-      "description": "Previous workspace"
+      "description": "Previous space"
     },
     "workspace-1": {
       "suggested_key": {
         "default": "Alt+Shift+1",
         "mac": "MacCtrl+1"
       },
-      "description": "Switch to workspace 1"
+      "description": "Switch to space 1"
     },
     "workspace-2": {
       "suggested_key": {
         "default": "Alt+Shift+2",
         "mac": "MacCtrl+2"
       },
-      "description": "Switch to workspace 2"
+      "description": "Switch to space 2"
     },
     "workspace-3": {
       "suggested_key": {
         "default": "Alt+Shift+3",
         "mac": "MacCtrl+3"
       },
-      "description": "Switch to workspace 3"
+      "description": "Switch to space 3"
     },
     "workspace-4": {
       "suggested_key": {
         "default": "Alt+Shift+4",
         "mac": "MacCtrl+4"
       },
-      "description": "Switch to workspace 4"
+      "description": "Switch to space 4"
     },
     "workspace-5": {
       "suggested_key": {
         "default": "Alt+Shift+5",
         "mac": "MacCtrl+5"
       },
-      "description": "Switch to workspace 5"
+      "description": "Switch to space 5"
     },
     "workspace-6": {
       "suggested_key": {
         "default": "Alt+Shift+6",
         "mac": "MacCtrl+6"
       },
-      "description": "Switch to workspace 6"
+      "description": "Switch to space 6"
     },
     "workspace-7": {
       "suggested_key": {
         "default": "Alt+Shift+7",
         "mac": "MacCtrl+7"
       },
-      "description": "Switch to workspace 7"
+      "description": "Switch to space 7"
     },
     "workspace-8": {
       "suggested_key": {
         "default": "Alt+Shift+8",
         "mac": "MacCtrl+8"
       },
-      "description": "Switch to workspace 8"
+      "description": "Switch to space 8"
     },
     "workspace-9": {
       "suggested_key": {
         "default": "Alt+Shift+9",
         "mac": "MacCtrl+9"
       },
-      "description": "Switch to workspace 9"
-    },
-    "copy-url": {
-      "suggested_key": {
-        "default": "Alt+Shift+C",
-        "mac": "MacCtrl+Shift+C"
-      },
-      "description": "Copy the address"
-    },
-    "copy-markdown": {
-      "suggested_key": {
-        "default": "Alt+Shift+M",
-        "mac": "MacCtrl+Shift+M"
-      },
-      "description": "Copy the address as a Markdown link"
+      "description": "Switch to space 9"
     },
     "clear-tabs": {
       "suggested_key": {
         "default": "Alt+Shift+K",
         "mac": "Command+Shift+K"
       },
-      "description": "Clear this workspace's unpinned tabs"
+      "description": "Clear this space's unpinned tabs"
     }
   },
   "sidebar_action": {
-    "default_title": "Workspaces",
+    "default_title": "Spaces",
     "default_panel": "strip/strip.html",
     "default_icon": "icons/icon.svg",
     "open_at_install": true
