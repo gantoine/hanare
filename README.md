@@ -15,10 +15,13 @@ This opens Firefox with a separate profile, so your own profile isn't touched.
 
 ## Install
 
-1. Quit Firefox and run `scripts/install.sh "<profile folder>"`. The folder is listed in `about:profiles` as Root Directory.
-2. Open `about:debugging#/runtime/this-firefox`, choose "Load Temporary Add-on" and pick `extension/manifest.json`.
+Download both files from the [latest release](https://github.com/gantoine/zenfox/releases/latest).
 
-A temporary add-on is removed when Firefox quits. To keep it installed, it has to be signed by Mozilla.
+1. Open `about:profiles` and copy the Root Directory of the profile you use. Then quit Firefox.
+2. Unzip `zenfox-profile-<version>.zip`, and in that folder run `scripts/install.sh "<Root Directory>"`.
+3. Open Firefox, go to `about:addons`, click the gear, choose Install Add-on From File… and pick `zenfox-<version>.xpi`.
+
+To update, do the same with the newer files. Your spaces and settings are kept.
 
 The first time tabs are hidden, Firefox asks about it. Choose "Keep Tabs Hidden".
 
@@ -81,6 +84,18 @@ Change them in `about:addons`, under the gear menu.
 The tests use a sidebar on the left. Set `SIDEBAR=right` to test the right.
 
     for suite in tests/test_*.py; do uv run "$suite"; done
+
+## Release
+
+1. Run the tests. GitHub only runs Mozilla's checks, because the tests need Firefox on a Mac.
+2. Raise `version` in `extension/manifest.json`, then commit and push.
+3. Push a tag with the same version:
+
+       git tag 0.7.1 && git push origin 0.7.1
+
+The workflow has Mozilla sign the extension as unlisted, so it isn't in the add-on store, and publishes a release with the files above. It needs the repository secrets `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET` from [addons.mozilla.org](https://addons.mozilla.org/developers/addon/api/key/).
+
+Mozilla signs each version only once. If signing worked but a later step failed, download the signed file from Mozilla or raise the version.
 
 ## License
 

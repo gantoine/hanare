@@ -2,7 +2,7 @@ import os
 import time
 import unittest
 
-from marionette import Firefox
+from marionette import ADDON_ID, Firefox
 from pages import serve
 
 ACTION = "zen-workspaces_firefox-zen_local-BAP"
@@ -231,6 +231,161 @@ class TabsTest(unittest.TestCase):
         self.assertIn("Reset Pinned Tab", items)
         self.assertNotIn("Move to Space", items)
         self.assertEqual(self.selected(), self.url("/start"))
+
+    def stored_spaces(self):
+        self.firefox.page(
+            "window.saved = null; browser.storage.local.get().then(all => window.saved = all)")
+        time.sleep(0.3)
+        return self.firefox.page("return window.saved.workspaces")
+
+    def test_pinning_a_preview_ends_it(self):
+        self.open("/pinned", pinned=True)
+        self.click_link("/pinned", "other-site")
+        self.assertIn(" · preview", self.title())
+        self.firefox.chrome("gBrowser.pinTab(gBrowser.selectedTab)")
+        time.sleep(1)
+        self.assertNotIn("preview", self.title())
+
+    def test_links_to_the_same_site_have_no_preview(self):
+        self.open("/pinned", pinned=True)
+        self.firefox.enter_tab("/pinned")
+        self.firefox.page(
+            "const link = document.getElementById('same-site'); link.target = '_blank'; link.click()")
+        time.sleep(1.2)
+        self.assertEqual(self.selected(), self.url("/same"))
+        self.assertNotIn("preview", self.title())
+
+    def test_preview_fills_the_screen_in_fullscreen(self):
+        self.open("/pinned", pinned=True)
+        self.click_link("/pinned", "other-site")
+        margin = "return getComputedStyle(gBrowser.selectedBrowser.closest('.browserContainer')).marginLeft"
+        self.assertEqual(self.firefox.chrome(margin), "64px")
+        self.firefox.chrome("document.documentElement.setAttribute('inDOMFullscreen', 'true')")
+        self.assertEqual(self.firefox.chrome(margin), "0px")
+
+    def test_pinned_page_survives_reopening_and_moving(self):
+        self.open("/start")
+        self.firefox.chrome("gBrowser.pinTab(gBrowser.selectedTab)")
+        time.sleep(0.6)
+        self.click_link("/start", "same-site")
+        reopened = self.firefox.chrome(
+            """
+            gBrowser.removeTab(gBrowser.selectedTab);
+            await new Promise(resolve => setTimeout(resolve, 800));
+            SessionStore.undoCloseTab(window, 0);
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            const tab = gBrowser.tabs.find(t => t.pinned);
+            return JSON.parse(SessionStore.getCustomTabValue(tab, `extension:${args[0]}:savedUrl`));
+            """, ADDON_ID)
+        self.assertEqual(reopened, self.url("/start"))
+        moved = self.firefox.chrome(
+            """
+            const other = OpenBrowserWindow();
+            await new Promise(resolve => setTimeout(resolve, 2500));
+            other.gBrowser.adoptTab(gBrowser.tabs.find(t => t.pinned), { tabIndex: 0 });
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            const tab = other.gBrowser.tabs.find(t => t.pinned);
+            const saved = other.SessionStore.getCustomTabValue(tab, `extension:${args[0]}:savedUrl`);
+            other.close();
+            return JSON.parse(saved);
+            """, ADDON_ID)
+        self.assertEqual(moved, self.url("/start"))
+
+    def test_menu_shows_an_ampersand_in_a_space_name(self):
+        self.popup("#change-theme")
+        self.firefox.page(
+            """
+            const input = document.getElementById("name");
+            input.value = "R&D";
+            input.dispatchEvent(new Event("input"));
+            """)
+        time.sleep(0.8)
+        self.close_popup()
+        self.open("/page")
+        labels = self.firefox.chrome(
+            """
+            const menu = document.getElementById("tabContextMenu");
+            const shown = new Promise(resolve => menu.addEventListener("popupshown", resolve, { once: true }));
+            menu.openPopup(gBrowser.selectedTab, { position: "after_start" });
+            await shown;
+            await new Promise(resolve => setTimeout(resolve, 800));
+            const labels = [...menu.querySelectorAll("menuitem")].map(item => item.label);
+            menu.hidePopup();
+            return labels;
+            """)
+        self.assertIn("R&D", labels)
+
+    def test_routing_keeps_the_path_on_localhost(self):
+        self.popup("#change-sites")
+        self.firefox.page(
+            """
+            document.getElementById("site").value = "localhost/app";
+            document.getElementById("add-site").requestSubmit();
+            """)
+        time.sleep(0.8)
+        self.assertEqual(self.stored_spaces()[0]["sites"], ["localhost/app"])
+
+    def test_deleting_a_space_right_after_creating_it(self):
+        self.firefox.chrome("gBrowser.pinTab(gBrowser.addTrustedTab('about:blank'))")
+        self.popup("#new-workspace", "#remove")
+        self.firefox.open_popup()
+        self.assertEqual([space["name"] for space in self.stored_spaces()], ["Main"])
+
+    def test_closing_the_menu_keeps_the_last_theme_change(self):
+        self.popup("#change-theme")
+        self.firefox.page(
+            """
+            const slider = document.getElementById("opacity");
+            for (const value of [0.4, 0.5, 0.7]) {
+              slider.value = value;
+              slider.dispatchEvent(new Event("input"));
+            }
+            location.reload();
+            """)
+        time.sleep(2)
+        self.firefox.enter_tab("popup.html")
+        self.assertEqual(self.stored_spaces()[0]["theme"]["opacity"], 0.7)
+
+    def test_restart_returns_to_the_last_used_tab_of_each_space(self):
+        for path in ("/first", "/second", "/third"):
+            self.open(path)
+        self.firefox.chrome(
+            "gBrowser.selectedTab = gBrowser.tabs.find(t => t.linkedBrowser.currentURI.spec.endsWith('/second'))")
+        time.sleep(0.8)
+        self.popup("#new-workspace")
+        self.close_popup()
+        for path in ("/other-first", "/other-second"):
+            self.open(path)
+        self.firefox.stop()
+        self.firefox.start()
+        time.sleep(3)
+        self.assertIn("New Space", self.title())
+        self.firefox.chrome(
+            """
+            [...document.querySelectorAll("keyset[id^=ext-keyset] key")]
+              .find(key => key.getAttribute("keycode") == "VK_1").doCommand();
+            """)
+        time.sleep(1.5)
+        self.assertIn("Main", self.title())
+        self.assertEqual(self.selected(), self.url("/second"))
+
+    def test_enabling_the_extension_again_restores_the_space(self):
+        self.open("/main")
+        self.popup("#new-workspace")
+        self.close_popup()
+        self.open("/other")
+        before = self.title()
+        self.firefox.chrome(
+            """
+            const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
+            const addon = await AddonManager.getAddonByID(args[0]);
+            await addon.disable();
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            await addon.enable();
+            await new Promise(resolve => setTimeout(resolve, 2500));
+            """, ADDON_ID)
+        self.assertNotIn("/main", self.tabs())
+        self.assertEqual(self.title(), before)
 
 
 if __name__ == "__main__":

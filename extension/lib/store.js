@@ -9,7 +9,6 @@ const VISITED = "visited";
 const PREVIEW = "preview";
 const SAVED_URL = "savedUrl";
 const ACTIVE_WORKSPACE = "activeWorkspace";
-const LAST_TABS = "lastTabs";
 const REPLACEMENT_ICONS = ["star", "briefcase", "code", "flask", "music", "planet"];
 
 function themeFromPreset({ position: [x, y], lightness, colors, type }) {
@@ -98,12 +97,21 @@ export function setActiveWorkspace(windowId, workspaceId) {
   return browser.sessions.setWindowValue(windowId, ACTIVE_WORKSPACE, workspaceId);
 }
 
+const lastTabsKey = (windowId) => `last-tabs-${windowId}`;
+
+async function getLastTabs(windowId) {
+  const key = lastTabsKey(windowId);
+  const { [key]: lastTabs = {} } = await browser.storage.session.get(key);
+  return lastTabs;
+}
+
 export async function getLastTab(windowId, workspaceId) {
-  const lastTabs = await browser.sessions.getWindowValue(windowId, LAST_TABS);
-  return lastTabs?.[workspaceId];
+  return (await getLastTabs(windowId))[workspaceId];
 }
 
 export async function rememberLastTab(windowId, workspaceId, tabId) {
-  const lastTabs = (await browser.sessions.getWindowValue(windowId, LAST_TABS)) ?? {};
-  await browser.sessions.setWindowValue(windowId, LAST_TABS, { ...lastTabs, [workspaceId]: tabId });
+  const lastTabs = await getLastTabs(windowId);
+  await browser.storage.session.set({
+    [lastTabsKey(windowId)]: { ...lastTabs, [workspaceId]: tabId },
+  });
 }

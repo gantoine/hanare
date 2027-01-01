@@ -2,7 +2,7 @@
   anchor-name: --zen-page;
 }
 
-:root:has(#nav-bar toolbarbutton[label^="Workspace: "][label*=" · preview"]) {
+:root:not([inDOMFullscreen]):has(#nav-bar toolbarbutton[label^="Workspace: "][label*=" · preview"]) {
   #navigator-toolbox {
     z-index: 3 !important;
   }

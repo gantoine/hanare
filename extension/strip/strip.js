@@ -17,6 +17,7 @@ const createMenu = document.getElementById("create-menu");
 const { id: windowId } = await browser.windows.getCurrent();
 let painted = null;
 let paintedGeometry = "";
+let latestRender = 0;
 
 function paintBackground() {
   const left = window.mozInnerScreenX - window.screenX;
@@ -31,6 +32,9 @@ function paintBackground() {
 }
 
 function checkGeometry() {
+  if (!painted) {
+    return;
+  }
   const left = window.mozInnerScreenX - window.screenX;
   const top = window.mozInnerScreenY - window.screenY;
   if ([window.outerWidth, window.outerHeight, left, top].join() !== paintedGeometry) {
@@ -67,12 +71,17 @@ function withoutMotion(button) {
 }
 
 async function render() {
+  const thisRender = ++latestRender;
   const { workspaces, activeId, isDark } = await browser.runtime.sendMessage({
     type: "state",
     windowId,
   });
   const { theme } = workspaces.find(({ id }) => id === activeId);
-  painted = await paintWorkspace(theme, isDark);
+  const nextPainted = await paintWorkspace(theme, isDark);
+  if (thisRender !== latestRender) {
+    return;
+  }
+  painted = nextPainted;
   paintBackground();
   document.body.style.color = painted.textColor;
   createMenu.style.colorScheme = isDark ? "dark" : "light";

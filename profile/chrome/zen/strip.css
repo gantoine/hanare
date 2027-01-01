@@ -23,7 +23,10 @@
   }
 }
 
-#sidebar-container[sidebar-launcher-expanded] #vertical-tabs {
+#sidebar-container[sidebar-launcher-expanded]:has(
+    ~ #sidebar-box[sidebarcommand="zen-workspaces_firefox-zen_local-sidebar-action"]:not([hidden])
+  )
+  #vertical-tabs {
   margin-block-end: var(--zen-media-height);
 }
 

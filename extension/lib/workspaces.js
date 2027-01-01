@@ -142,6 +142,13 @@ async function activateTab(windowId, tabId) {
   }
 }
 
+async function findMostRecentTab(tabs) {
+  const used = await Promise.all(
+    tabs.map(async (tab) => ({ tab, usedAt: (await lastUsed.get(tab.id)) ?? 0 })),
+  );
+  return used.toSorted((a, b) => b.usedAt - a.usedAt)[0]?.tab;
+}
+
 export async function switchWorkspace(windowId, workspaceId) {
   const workspace = find(await loadWorkspaces(), workspaceId);
   if (!workspace) {
@@ -150,7 +157,7 @@ export async function switchWorkspace(windowId, workspaceId) {
   await setActiveWorkspace(windowId, workspaceId);
   const tabs = (await tabsWithWorkspace(windowId)).filter((tab) => tab.workspaceId === workspaceId);
   const lastTabId = await getLastTab(windowId, workspaceId);
-  const target = tabs.find(({ id }) => id === lastTabId) ?? tabs[0];
+  const target = tabs.find(({ id }) => id === lastTabId) ?? (await findMostRecentTab(tabs));
   if (target) {
     await activateTab(windowId, target.id);
   } else {
@@ -305,6 +312,15 @@ async function openedFromPinnedTab({ active, openerTabId, url }) {
   return Boolean(opener?.pinned);
 }
 
+async function opensOwnSite({ openerTabId }, url) {
+  if (openerTabId === undefined) {
+    return false;
+  }
+  const opener = await browser.tabs.get(openerTabId).catch(() => undefined);
+  const { hostname } = new URL(url);
+  return Boolean(opener && hostname) && new URL(opener.url).hostname === hostname;
+}
+
 async function startPreview({ id, windowId }) {
   await preview.set(id, true);
   await browser.pageAction.show(id);
@@ -321,14 +337,19 @@ export async function handleTabNavigated(tabId, url) {
   if (openedBlank.delete(tabId) && NEW_TAB_PAGES.includes(url)) {
     await placeNewTab(await browser.tabs.get(tabId), await getTabWorkspace(tabId));
   }
-  if (await preview.get(tabId)) {
-    await browser.pageAction.show(tabId);
+  const isFirstPage = !BLANK_PAGES.includes(url) && !(await visited.get(tabId));
+  const tab = await browser.tabs.get(tabId).catch(() => undefined);
+  if (tab && (await preview.get(tabId))) {
+    if (isFirstPage && (await opensOwnSite(tab, url))) {
+      await expandPreview(tab);
+    } else {
+      await browser.pageAction.show(tabId);
+    }
   }
-  if (BLANK_PAGES.includes(url) || (await visited.get(tabId))) {
+  if (!isFirstPage) {
     return;
   }
   await visited.set(tabId, true);
-  const tab = await browser.tabs.get(tabId).catch(() => undefined);
   if (!tab || tab.pinned || (tab.groupId ?? NO_GROUP) !== NO_GROUP || (await preview.get(tabId))) {
     return;
   }
@@ -435,6 +456,12 @@ export async function handleTabActivated({ tabId, windowId }) {
   await rememberLastTab(windowId, workspaceId, tabId);
   if (workspaceId !== active.id) {
     await switchWorkspace(windowId, workspaceId);
+  }
+}
+
+export async function handleTabPinned(tab) {
+  if (await preview.get(tab.id)) {
+    await expandPreview(tab);
   }
 }
 

@@ -15,6 +15,7 @@ if lsof -- "$profile/.parentlock" >/dev/null 2>&1; then
   exit 1
 fi
 
+profile="$(cd "$profile" && pwd)"
 stamp="$(date +%Y%m%d-%H%M%S)"
 cd "$root/profile"
 find . -type f -name '*.js' -o -type f -name '*.css' | sed 's|^\./||' | while read -r file; do

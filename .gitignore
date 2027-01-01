@@ -3,3 +3,6 @@ dist/
 .dev-profile/
 __pycache__/
 .DS_Store
+signed/
+.env
+web-ext-artifacts/

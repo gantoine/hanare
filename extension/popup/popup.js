@@ -22,12 +22,21 @@ async function saveTheme(theme) {
     return;
   }
   isSavingTheme = true;
-  while (pendingTheme) {
-    const next = pendingTheme;
-    pendingTheme = null;
-    await save({ theme: next });
+  try {
+    while (pendingTheme) {
+      await flushTheme();
+    }
+  } finally {
+    isSavingTheme = false;
   }
-  isSavingTheme = false;
+}
+
+async function flushTheme() {
+  const theme = pendingTheme;
+  pendingTheme = null;
+  if (theme) {
+    await save({ theme });
+  }
 }
 
 const picker = createPicker({
@@ -135,8 +144,8 @@ function resetDelete() {
   button.textContent = "Delete Space";
 }
 
-async function runAndClose(type) {
-  await send(type, { workspaceId: currentState.activeId });
+async function runAndClose(type, workspaceId = currentState.activeId) {
+  await send(type, { workspaceId });
   window.close();
 }
 
@@ -209,7 +218,7 @@ element("delete-current").addEventListener("click", async ({ currentTarget }) =>
 });
 element("delete-current").addEventListener("blur", resetDelete);
 element("back").addEventListener("click", async () => {
-  await flushName();
+  await Promise.all([flushName(), flushTheme()]);
   await showMenu();
 });
 element("icon").addEventListener("click", () =>
@@ -221,9 +230,12 @@ element("name").addEventListener("input", () => {
 });
 element("remove").addEventListener("click", async () => {
   clearTimeout(nameTimer);
-  await runAndClose("remove");
+  await runAndClose("remove", edited.id);
 });
-window.addEventListener("pagehide", flushName);
+window.addEventListener("pagehide", () => {
+  flushName();
+  flushTheme();
+});
 
 await showMenu();
 if (await takeCreateRequest(windowId)) {

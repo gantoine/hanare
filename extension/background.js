@@ -1,6 +1,12 @@
 import { copyTab, isCopyCommand } from "./lib/clipboard.js";
 import { drawMenuIcon } from "./lib/draw.js";
-import { resetPinnedTab, rememberPinnedPages, savePinnedPage } from "./lib/pinned.js";
+import {
+  forgetPinnedPage,
+  rememberPinnedPage,
+  rememberPinnedPages,
+  resetPinnedTab,
+  savePinnedPage,
+} from "./lib/pinned.js";
 import { enqueue, queued } from "./lib/queue.js";
 import { getScheme, isDarkScheme, recordSystemScheme, setScheme } from "./lib/scheme.js";
 import { getSettings, saveSettings } from "./lib/settings.js";
@@ -19,6 +25,7 @@ import {
   handleTabAttached,
   handleTabCreated,
   handleTabNavigated,
+  handleTabPinned,
   handleTabUnpinned,
   handleWindowCreated,
   markOpenTabs,
@@ -35,6 +42,7 @@ import {
   unloadWorkspace,
 } from "./lib/workspaces.js";
 
+const STARTED = "started";
 const MOVE_MENU = "move-to-workspace";
 const MOVE_PREFIX = `${MOVE_MENU}:`;
 const RESET_MENU = "reset-pinned-tab";
@@ -53,7 +61,7 @@ async function rebuildMenu() {
     browser.menus.create({
       id: MOVE_PREFIX + id,
       parentId: MOVE_MENU,
-      title: name,
+      title: name.replaceAll("&", "&&"),
       icons: { 32: icons[index] },
       contexts: ["tab"],
     });
@@ -94,10 +102,18 @@ async function adaptMenu({ contexts }, tab) {
 }
 
 async function start() {
+  await browser.storage.session.set({ [STARTED]: true });
   await rebuildMenu();
   await reconcileAllWindows();
   await markOpenTabs();
   await rememberPinnedPages();
+}
+
+async function startAfterEnabling() {
+  const { [STARTED]: hasStarted } = await browser.storage.session.get(STARTED);
+  if (!hasStarted) {
+    await start();
+  }
 }
 
 async function runCommand(command, tab) {
@@ -200,8 +216,10 @@ browser.tabs.onAttached.addListener(queued(handleTabAttached));
 browser.tabs.onUpdated.addListener(
   queued(async (tabId, { pinned }, tab) => {
     if (pinned) {
-      await savePinnedPage(tab);
+      await rememberPinnedPage(tab);
+      await handleTabPinned(tab);
     } else if (pinned === false) {
+      await forgetPinnedPage(tabId);
       await handleTabUnpinned(tabId, tab);
     }
   }),
@@ -219,3 +237,4 @@ browser.storage.local.onChanged.addListener(queued(refreshMenu));
 browser.runtime.onMessage.addListener(({ type, ...payload }) =>
   type in requests ? enqueue(() => requests[type](payload)) : undefined,
 );
+queued(startAfterEnabling)();

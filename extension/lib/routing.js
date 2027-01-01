@@ -9,8 +9,9 @@ export function normalizeSite(text) {
     const { protocol, hostname, pathname } = new URL(
       trimmed.includes("://") ? trimmed : `https://${trimmed}`,
     );
-    if (!protocol.startsWith("http") || !hostname.includes(".")) {
-      return hostname === "localhost" ? hostname : null;
+    const isSite = hostname.includes(".") || hostname === "localhost";
+    if (!protocol.startsWith("http") || !isSite) {
+      return null;
     }
     return hostname.replace(/^www\./, "") + pathname.replace(/\/+$/, "");
   } catch {

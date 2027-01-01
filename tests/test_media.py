@@ -134,6 +134,17 @@ class MediaTest(unittest.TestCase):
             """)
         self.assertLessEqual(bottoms[0], bottoms[1] + 1)
 
+    def test_2b_space_for_cards_goes_away_with_the_strip(self):
+        margin = "return getComputedStyle(document.getElementById('vertical-tabs')).marginBlockEnd"
+        self.assertEqual(self.firefox.chrome(margin), "112px")
+        panel = self.firefox.chrome(
+            "const panel = SidebarController.currentID; SidebarController.hide(); return panel")
+        time.sleep(0.5)
+        self.assertEqual(self.firefox.chrome(margin), "0px")
+        self.firefox.chrome("await SidebarController.show(args[0])", panel)
+        self.wait_for(lambda: len(self.cards()) == 1)
+        time.sleep(1)
+
     def test_3_other_sites_get_a_basic_card(self):
         self.open("127.0.0.1", "basic")
         self.wait_for(lambda: len(self.cards()) == 2)
