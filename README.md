@@ -1,14 +1,12 @@
-<div align="center">
-  <img src="extension/icons/icon.svg" height="180" alt="Zenfox logo">
-
-  <h1>Zenfox</h1>
-
-  <h3>Zen-style workspaces and styling for regular Firefox.</h3>
-</div>
+<h1 align="center">
+  <img src="extension/icons/icon.svg" height="128" alt=""><br>
+  Zenfox<br>
+  <sup><sub>Zen-style spaces and styling for vanilla Firefox</sub></sup>
+</h1>
 
 Zenfox needs Firefox 162 or later. It has two parts:
 
-- `extension/`: workspaces, each with its own tabs, icon and theme
+- `extension/`: spaces, each with its own tabs, icon and theme
 - `profile/`: Firefox settings (`user.js`) and CSS (`userChrome.css`)
 
 ## Try it
