@@ -1,6 +1,6 @@
 :root {
   --zen-strip-row: 37px;
-  --zen-media-card: 112px;
+  --zen-media-card: 56px;
   --zen-media-height: 0px;
   --zen-create-height: 0px;
   --zen-create-start: calc(100% - 9px);

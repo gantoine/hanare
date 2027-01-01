@@ -67,7 +67,7 @@ Choose Theme… in that menu.
 
 ## Media
 
-YouTube and YouTube Music get full controls above the workspace icons. Other tabs with sound get mute, go to tab and dismiss.
+Other tabs with sound get a card above the space icons, even when they're in another space. Use it to go to the tab, mute it or dismiss the card. Use your keyboard's media keys to pause and skip.
 
 ## Shortcuts on macOS
 

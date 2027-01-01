@@ -1,6 +1,5 @@
 import functools
 import http.server
-import json
 import math
 import os
 import shutil
@@ -12,15 +11,16 @@ import unittest
 import wave
 from pathlib import Path
 
-from marionette import ROOT, Firefox
+from marionette import Firefox
+from spaces import SpacesTestCase
 
 NEARLY_SILENT = 30
 RATE = 8000
 SECONDS = 90
+ICON, MUTE, DISMISS = 30, -62, -30
 PLAYER = """
 <!doctype html><title>{title}</title>
 <video src="tone.wav" autoplay loop></video>
-<button class="ytp-next-button" onclick="document.title = 'Next track'">Next</button>
 """
 
 
@@ -29,26 +29,20 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-class MediaTest(unittest.TestCase):
+class MediaTest(SpacesTestCase):
     @classmethod
     def setUpClass(cls):
         folder = Path(tempfile.mkdtemp(prefix="firefox-zen-media-"))
         cls.addClassCleanup(shutil.rmtree, folder, ignore_errors=True)
         site = folder / "site"
         site.mkdir()
-        for name in ("controlled", "basic"):
+        for name in ("first", "second"):
             (site / f"{name}.html").write_text(PLAYER.format(title=name))
         with wave.open(str(site / "tone.wav"), "wb") as tone:
             tone.setparams((1, 2, RATE, 0, "NONE", ""))
             tone.writeframes(b"".join(
                 struct.pack("<h", round(NEARLY_SILENT * math.sin(i * 0.35)))
                 for i in range(RATE * SECONDS)))
-        extension = folder / "extension"
-        shutil.copytree(ROOT / "extension", extension)
-        manifest = json.loads((extension / "manifest.json").read_text())
-        manifest["content_scripts"][0]["matches"].append("http://localhost/*")
-        (extension / "manifest.json").write_text(json.dumps(manifest))
-
         cls.server = http.server.ThreadingHTTPServer(
             ("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(site)))
         cls.addClassCleanup(cls.server.server_close)
@@ -56,24 +50,24 @@ class MediaTest(unittest.TestCase):
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
 
         cls.firefox = Firefox(
-            extension=extension,
             preferences={"media.autoplay.default": 0, "media.autoplay.block-webaudio": False,
                          "media.block-autoplay-until-in-foreground": False,
                          "network.proxy.type": 0})
         cls.addClassCleanup(cls.firefox.cleanup)
         cls.firefox.start()
         time.sleep(1)
-        cls.open("localhost", "controlled")
+        cls.open_control_tab()
+        cls.open("first")
         cls.wait_for(lambda: len(cls.cards()) == 1)
 
     @classmethod
-    def open(cls, host, name):
+    def open(cls, name):
         cls.firefox.chrome(
             """
             gBrowser.addTab(args[0], {
               triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
             });
-            """, f"http://{host}:{cls.server.server_port}/{name}.html")
+            """, f"http://localhost:{cls.server.server_port}/{name}.html")
 
     @classmethod
     def label(cls):
@@ -97,34 +91,29 @@ class MediaTest(unittest.TestCase):
                 raise AssertionError("Timed out")
             time.sleep(0.2)
 
-    def media(self, script):
-        self.firefox.enter_tab("controlled.html")
-        return self.firefox.page(f"const media = document.querySelector('video'); {script}")
+    def tab(self, name, expression):
+        return self.firefox.chrome(
+            f"""
+            const tab = gBrowser.tabs.find(t => t.linkedBrowser.currentURI.spec.endsWith(args[0] + ".html"));
+            return {expression};
+            """, name)
 
-    def click_card(self, x, bottom):
+    def click_card(self, x):
         box = self.firefox.chrome(
             """
             const box = document.getElementById("sidebar-box").getBoundingClientRect();
             return [box.left, box.right, box.top];
             """)
-        edge = box[1] + x if x < 0 else box[0] + x
-        self.firefox.click("chrome", edge, box[2] + 104 - bottom)
-        time.sleep(0.4)
+        self.firefox.click("chrome", box[1] + x if x < 0 else box[0] + x, box[2] + 24)
+        time.sleep(0.5)
 
-    def middle(self):
-        return self.firefox.chrome(
-            "return document.getElementById('sidebar-box').getBoundingClientRect().width / 2")
-
-    def test_1_play_pause_seek_and_next(self):
-        self.assertFalse(self.media("return media.paused"))
-        self.click_card(self.middle(), 19)
-        self.assertTrue(self.media("return media.paused"))
-        self.click_card(self.middle(), 19)
-        self.assertFalse(self.media("return media.paused"))
-        self.click_card(self.middle(), 56)
-        self.assertGreater(self.media("return media.currentTime"), 25)
-        self.click_card(self.middle() + 45, 19)
-        self.assertEqual(self.media("return document.title"), "Next track")
+    def test_1_mute_and_unmute(self):
+        self.click_card(MUTE)
+        self.assertTrue(self.tab("first", "tab.muted"))
+        time.sleep(1.5)
+        self.assertEqual(len(self.cards()), 1)
+        self.click_card(MUTE)
+        self.assertFalse(self.tab("first", "tab.muted"))
 
     def test_2_tab_list_makes_room(self):
         bottoms = self.firefox.chrome(
@@ -136,7 +125,7 @@ class MediaTest(unittest.TestCase):
 
     def test_2b_space_for_cards_goes_away_with_the_strip(self):
         margin = "return getComputedStyle(document.getElementById('vertical-tabs')).marginBlockEnd"
-        self.assertEqual(self.firefox.chrome(margin), "112px")
+        self.assertEqual(self.firefox.chrome(margin), "56px")
         panel = self.firefox.chrome(
             "const panel = SidebarController.currentID; SidebarController.hide(); return panel")
         time.sleep(0.5)
@@ -145,20 +134,28 @@ class MediaTest(unittest.TestCase):
         self.wait_for(lambda: len(self.cards()) == 1)
         time.sleep(1)
 
-    def test_3_other_sites_get_a_basic_card(self):
-        self.open("127.0.0.1", "basic")
+    def test_3_each_tab_gets_a_card(self):
+        self.open("second")
         self.wait_for(lambda: len(self.cards()) == 2)
         time.sleep(0.5)
 
     def test_4_active_tab_has_no_card(self):
-        self.firefox.chrome(
-            "gBrowser.selectedTab = gBrowser.tabs.find(t => t.linkedBrowser.currentURI.spec.endsWith('basic.html'))")
+        self.click_card(ICON)
+        self.assertTrue(self.tab("first", "tab.selected"))
         self.wait_for(lambda: len(self.cards()) == 1)
 
-    def test_5_closing_the_card_pauses_and_hides_it(self):
-        self.click_card(-27, 104 - 18)
-        self.wait_for(lambda: len(self.cards()) == 0)
-        self.assertTrue(self.media("return media.paused"))
+    def test_5_tabs_in_other_spaces_have_cards(self):
+        self.add("Work")
+        self.wait_for(lambda: len(self.cards()) == 2)
+        self.assertTrue(self.tab("first", "tab.hidden"))
+        self.assertTrue(self.tab("second", "tab.hidden"))
+
+    def test_6_dismissing_hides_the_card_and_keeps_the_sound(self):
+        self.click_card(DISMISS)
+        self.wait_for(lambda: len(self.cards()) == 1)
+        time.sleep(2)
+        self.assertEqual(len(self.cards()), 1)
+        self.assertTrue(self.tab("first", "tab.soundPlaying"))
 
     def tearDown(self):
         if directory := os.environ.get("SCREENSHOTS"):

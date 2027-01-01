@@ -1,5 +1,5 @@
 :root {
-  --card-height: 104px;
+  --card-height: 48px;
   --card-gap: 8px;
 }
 
@@ -194,23 +194,15 @@ nav button[aria-current="true"] {
 
 article {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
   box-sizing: border-box;
   height: var(--card-height);
-  padding: 9px 10px 6px;
+  padding: 0 8px;
   border-radius: 10px;
   background: rgb(18 14 17 / 0.82);
   box-shadow: 0 0 6px rgb(0 0 0 / 0.25);
   color: rgb(255 255 255 / 0.85);
-}
-
-.heading,
-.timeline,
-.buttons {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .text {
@@ -219,7 +211,7 @@ article {
 }
 
 .title,
-.artist {
+.site {
   display: block;
   width: 100%;
   overflow: hidden;
@@ -233,68 +225,19 @@ article {
   font-weight: 600;
 }
 
-.artist {
+.site {
   opacity: 0.6;
 }
 
-.close {
-  align-self: start;
-  opacity: 0.5;
-}
-
-.timeline {
-  opacity: 0.8;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-}
-
-.seek {
-  flex: 1;
-  min-width: 0;
-  height: 12px;
-  margin: 0;
-  appearance: none;
-  background: none;
-}
-
-.seek::-moz-range-track {
-  height: 4px;
-  border-radius: 2px;
-  background: rgb(255 255 255 / 0.22);
-}
-
-.seek::-moz-range-progress {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--accent);
-}
-
-.seek::-moz-range-thumb {
-  width: 8px;
-  height: 8px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--accent);
-  scale: 0;
-}
-
-.seek:hover::-moz-range-thumb {
-  scale: 1;
-}
-
-.buttons {
-  justify-content: space-between;
-}
-
-.buttons button {
+article > button {
+  flex: none;
   width: 26px;
   height: 26px;
   border-radius: 6px;
   opacity: 0.7;
 }
 
-.buttons button:hover,
-.close:hover {
+article > button:hover {
   background-color: rgb(255 255 255 / 0.12);
   opacity: 1;
 }
@@ -304,8 +247,4 @@ article {
   width: 16px;
   height: 16px;
   margin: auto;
-}
-
-article.basic :is(.timeline, .previous, .toggle, .next) {
-  display: none;
 }

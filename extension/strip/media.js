@@ -1,6 +1,5 @@
 const MAX_CARDS = 3;
 const POLL_INTERVAL = 1000;
-const CONTROLLED_SITES = browser.runtime.getManifest().content_scripts[0].matches;
 
 const container = document.getElementById("cards");
 const template = document.getElementById("card");
@@ -8,16 +7,6 @@ const cards = new Map();
 const dismissed = new Set();
 let isPolling = false;
 let reportedCount = null;
-
-function formatTime(seconds) {
-  const total = Math.floor(seconds);
-  const hours = Math.floor(total / 3600);
-  const minutes = Math.floor((total % 3600) / 60);
-  const rest = String(total % 60).padStart(2, "0");
-  return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${rest}` : `${minutes}:${rest}`;
-}
-
-const ask = (tabId, message) => browser.tabs.sendMessage(tabId, message).catch(() => null);
 
 function setUi(button, name, label) {
   button.dataset.ui = name;
@@ -31,13 +20,6 @@ function createCard(tabId, refresh) {
   for (const button of card.querySelectorAll("[data-ui]")) {
     setUi(button, button.dataset.ui, button.getAttribute("aria-label"));
   }
-  const command = async (name, value) => {
-    await ask(tabId, { type: "media-command", command: name, value });
-    await refresh();
-  };
-  for (const name of ["previous", "toggle", "next"]) {
-    find(name).addEventListener("click", () => command(name));
-  }
   for (const name of ["title", "focus"]) {
     find(name).addEventListener("click", () => browser.tabs.update(tabId, { active: true }));
   }
@@ -48,87 +30,56 @@ function createCard(tabId, refresh) {
   });
   find("close").addEventListener("click", async () => {
     dismissed.add(tabId);
-    await command("pause");
+    await refresh();
   });
-  find("seek").addEventListener("change", ({ target }) => command("seek", target.valueAsNumber));
   return card;
 }
 
-function updateCard(card, { tab, state }) {
+function updateCard(card, tab) {
   const find = (name) => card.querySelector(`.${name}`);
-  card.classList.toggle("basic", !state);
-  find("title").textContent = state?.title ?? tab.title;
-  find("title").title = state?.title ?? tab.title;
+  find("title").textContent = tab.title;
+  find("title").title = tab.title;
+  find("site").textContent = new URL(tab.url).hostname;
   find("focus").firstElementChild.src =
     tab.favIconUrl ?? browser.runtime.getURL("icons/icon.svg");
   const { muted } = tab.mutedInfo;
   setUi(find("mute"), muted ? "media-mute" : "media-unmute", muted ? "Unmute" : "Mute");
-  find("artist").textContent = state?.artist ?? new URL(tab.url).hostname;
-  if (!state) {
-    return;
-  }
-  setUi(find("toggle"), state.paused ? "media-play" : "media-pause", state.paused ? "Play" : "Pause");
-  find("elapsed").textContent = formatTime(state.currentTime);
-  find("duration").textContent = state.duration ? formatTime(state.duration) : "";
-  const seek = find("seek");
-  seek.disabled = !state.duration;
-  if (!seek.matches(":active")) {
-    seek.max = Math.max(1, state.duration);
-    seek.value = state.currentTime;
-  }
 }
 
 async function findMedia(windowId) {
-  const [controlled, audible, muted] = await Promise.all([
-    browser.tabs.query({ windowId, url: CONTROLLED_SITES, discarded: false }),
+  const [audible, muted] = await Promise.all([
     browser.tabs.query({ windowId, audible: true }),
     browser.tabs.query({ windowId, muted: true }),
   ]);
-  const controlledIds = new Set(controlled.map(({ id }) => id));
-  const states = await Promise.all(
-    controlled.map(async (tab) => ({ tab, state: await ask(tab.id, { type: "media-state" }) })),
-  );
-  const others = [...audible, ...muted.filter(({ id }) => cards.has(id))]
-    .filter(({ id }) => !controlledIds.has(id))
-    .filter(({ id }, index, tabs) => tabs.findIndex((tab) => tab.id === id) === index)
-    .map((tab) => ({ tab, state: null }));
-
-  const playing = states.filter(({ state }) => state);
-  for (const { tab, state } of playing) {
-    if (!state.paused) {
-      dismissed.delete(tab.id);
-    }
-  }
-  const audibleIds = new Set(others.map(({ tab }) => tab.id));
+  const audibleIds = new Set(audible.map(({ id }) => id));
   for (const id of dismissed) {
-    if (!audibleIds.has(id) && !controlledIds.has(id)) {
+    if (!audibleIds.has(id)) {
       dismissed.delete(id);
     }
   }
-  return [...playing, ...others]
-    .filter(({ tab }) => !tab.active && !dismissed.has(tab.id))
-    .sort((a, b) => Number(a.state?.paused ?? false) - Number(b.state?.paused ?? false))
+  return [...audible, ...muted.filter(({ id }) => cards.has(id) && !audibleIds.has(id))]
+    .filter(({ id, active }) => !active && !dismissed.has(id))
     .slice(0, MAX_CARDS)
-    .sort((a, b) => a.tab.index - b.tab.index);
+    .sort((a, b) => a.index - b.index);
 }
 
 export function watchMedia(windowId) {
   async function refresh() {
     const found = await findMedia(windowId);
-    const foundIds = new Set(found.map(({ tab }) => tab.id));
+    const foundIds = new Set(found.map(({ id }) => id));
     for (const [tabId, card] of cards) {
       if (!foundIds.has(tabId)) {
         card.remove();
         cards.delete(tabId);
       }
     }
-    found.forEach((media, index) => {
-      const { id } = media.tab;
+    found.forEach((tab, index) => {
+      const { id } = tab;
       if (!cards.has(id)) {
         cards.set(id, createCard(id, refresh));
       }
       const card = cards.get(id);
-      updateCard(card, media);
+      updateCard(card, tab);
       if (container.children[index] !== card) {
         container.insertBefore(card, container.children[index] ?? null);
       }

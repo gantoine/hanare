@@ -1,7 +1,6 @@
 import { showIcon } from "../lib/icons.js";
 import { reportSystemScheme } from "../lib/scheme.js";
 import { backgroundStyle, paintWorkspace } from "../lib/theme.js";
-import { css } from "../zen/gradient.js";
 import { setUpCreateMenu } from "./create.js";
 import { makeSortable } from "./sortable.js";
 import { watchMedia } from "./media.js";
@@ -85,10 +84,6 @@ async function render() {
   paintBackground();
   document.body.style.color = painted.textColor;
   createMenu.style.colorScheme = isDark ? "dark" : "light";
-  document.body.style.setProperty(
-    "--accent",
-    theme.colors.length ? `color-mix(in srgb, ${css(theme.colors[0].c)} 60%, white)` : "white",
-  );
   if (strip.classList.contains("dragging")) {
     return;
   }

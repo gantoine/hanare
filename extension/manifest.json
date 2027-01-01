@@ -129,17 +129,6 @@
     "default_icon": "icons/icon.svg",
     "open_at_install": true
   },
-  "content_scripts": [
-    {
-      "matches": [
-        "https://www.youtube.com/*",
-        "https://music.youtube.com/*"
-      ],
-      "js": [
-        "content/media.js"
-      ]
-    }
-  ],
   "page_action": {
     "default_title": "Open Preview as a Tab",
     "default_icon": "icons/expand.svg"

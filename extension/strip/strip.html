@@ -18,22 +18,10 @@
     </div>
     <template id="card">
       <article>
-        <div class="heading">
-          <div class="text"><button class="title" type="button"></button><div class="artist"></div></div>
-          <button class="close" type="button" aria-label="Close" data-ui="close"></button>
-        </div>
-        <div class="timeline">
-          <span class="elapsed"></span>
-          <input class="seek" type="range" min="0" step="1" aria-label="Position" />
-          <span class="duration"></span>
-        </div>
-        <div class="buttons">
-          <button class="focus" type="button" aria-label="Go to tab"><img alt="" /></button>
-          <button class="previous" type="button" aria-label="Previous" data-ui="media-previous"></button>
-          <button class="toggle" type="button"></button>
-          <button class="next" type="button" aria-label="Next" data-ui="media-next"></button>
-          <button class="mute" type="button"></button>
-        </div>
+        <button class="focus" type="button" aria-label="Go to tab"><img alt="" /></button>
+        <div class="text"><button class="title" type="button"></button><div class="site"></div></div>
+        <button class="mute" type="button"></button>
+        <button class="close" type="button" aria-label="Dismiss" data-ui="close"></button>
       </article>
     </template>
   </body>
