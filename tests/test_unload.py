@@ -1,18 +1,10 @@
 import time
 import unittest
 
-from test_workspaces import WorkspacesTest as Helpers
+from spaces import SpacesTestCase
 
 
-class UnloadTest(unittest.TestCase):
-    setUpClass = classmethod(Helpers.setUpClass.__func__)
-    open_control_tab = classmethod(Helpers.open_control_tab.__func__)
-    send = Helpers.send
-    open_tab = Helpers.open_tab
-    state = Helpers.state
-    switch = Helpers.switch
-    add = Helpers.add
-
+class UnloadTest(SpacesTestCase):
     def loaded(self):
         return self.firefox.chrome(
             """
@@ -45,8 +37,6 @@ class UnloadTest(unittest.TestCase):
         self.switch("Main")
         self.assertIn("one", self.loaded())
 
-
-del Helpers
 
 if __name__ == "__main__":
     unittest.main()

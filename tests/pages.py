@@ -4,7 +4,7 @@ import threading
 
 class PageHandler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
-        port = self.server.server_port
+        port = self.connection.getsockname()[1]
         self.send_response(200)
         self.send_header("Content-Type", "text/html")
         self.end_headers()
@@ -14,7 +14,7 @@ class PageHandler(http.server.BaseHTTPRequestHandler):
             <a id="same-site" href="/same">same site</a>
         """.encode())
 
-    def log_message(self, *_):
+    def log_message(self, format, *args):
         pass
 
 
