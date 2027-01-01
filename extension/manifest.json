@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Zen Workspaces",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Workspaces with per-workspace gradients for Firefox vertical tabs.",
   "browser_specific_settings": {
     "gecko": {
@@ -129,6 +129,13 @@
         "mac": "MacCtrl+Shift+M"
       },
       "description": "Copy the address as a Markdown link"
+    },
+    "clear-tabs": {
+      "suggested_key": {
+        "default": "Alt+Shift+K",
+        "mac": "Command+Shift+K"
+      },
+      "description": "Clear this workspace's unpinned tabs"
     }
   },
   "sidebar_action": {

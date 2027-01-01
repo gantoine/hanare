@@ -4,9 +4,11 @@ import { loadImage } from "./image.js";
 const HEADER_WIDTH = 480;
 const HEADER_HEIGHT = 64;
 const HEADER_ICON = 30;
-const HEADER_GAP = 14;
+const HEADER_GAP = 20;
 const HEADER_PADDING = 32;
 const TOOLBAR_ICON = 32;
+const MENU_ICON = 32;
+const MENU_ICON_COLOR = "#8a8a8f";
 
 function createContext(width, height) {
   const canvas = document.createElement("canvas");
@@ -38,6 +40,11 @@ function truncate(context, text, width) {
 export async function drawIcon(icon, color) {
   const context = await drawGlyph(icon, TOOLBAR_ICON, color);
   return context.getImageData(0, 0, TOOLBAR_ICON, TOOLBAR_ICON);
+}
+
+export async function drawMenuIcon(icon) {
+  const { canvas } = await drawGlyph(icon, MENU_ICON, MENU_ICON_COLOR);
+  return canvas.toDataURL("image/png");
 }
 
 export async function drawHeader({ name, icon }, color) {

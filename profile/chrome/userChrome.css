@@ -6,10 +6,11 @@
 @import url("zen/strip.css");
 @import url("zen/space-menu.css");
 @import url("zen/preview.css");
+@import url("zen/toolbar.css");
 
 :root {
   --zen-gap: 8px;
-  --zen-page-radius: 10px;
+  --zen-page-radius: 7px;
   --zen-tab-radius: 14px;
   --zen-tab-surface: color-mix(in srgb, currentColor 13%, transparent);
   --zen-tab-surface-hover: color-mix(in srgb, currentColor 8%, transparent);

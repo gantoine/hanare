@@ -1,0 +1,13 @@
+#alltabs-button,
+#fxa-toolbar-menu-button {
+  display: none !important;
+}
+
+#sidebar-button:not(:hover, :active) {
+  --toolbarbutton-active-background: transparent;
+
+  .toolbarbutton-icon,
+  .toolbarbutton-badge-stack {
+    background-color: transparent !important;
+  }
+}

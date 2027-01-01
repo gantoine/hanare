@@ -53,6 +53,7 @@ YouTube and YouTube Music get full controls above the workspace icons. Other tab
 
 - Ctrl+1 to Ctrl+9: switch to that workspace
 - Ctrl+Shift+Right or Left: next or previous workspace
+- Cmd+Shift+K: clear the space's unpinned tabs
 - Ctrl+Shift+C: copy the address
 - Ctrl+Shift+M: copy the address as a Markdown link
 

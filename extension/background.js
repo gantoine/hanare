@@ -1,8 +1,9 @@
 import { copyTab, isCopyCommand } from "./lib/clipboard.js";
+import { drawMenuIcon } from "./lib/draw.js";
 import { resetPinnedTab, rememberPinnedPages, savePinnedPage } from "./lib/pinned.js";
 import { enqueue, queued } from "./lib/queue.js";
 import { getScheme, isDarkScheme, recordSystemScheme, setScheme } from "./lib/scheme.js";
-import { loadWorkspaces } from "./lib/store.js";
+import { getTabWorkspace, loadWorkspaces } from "./lib/store.js";
 import {
   addWorkspace,
   clearTabs,
@@ -41,13 +42,16 @@ const PINNED_MENU = {
 };
 
 async function rebuildMenu() {
+  const workspaces = await loadWorkspaces();
+  const icons = await Promise.all(workspaces.map(({ icon }) => drawMenuIcon(icon)));
   await browser.menus.removeAll();
   browser.menus.create({ id: MOVE_MENU, title: "Move to Space", contexts: ["tab"] });
-  for (const { id, name } of await loadWorkspaces()) {
+  for (const [index, { id, name }] of workspaces.entries()) {
     browser.menus.create({
       id: MOVE_PREFIX + id,
       parentId: MOVE_MENU,
       title: name,
+      icons: { 32: icons[index] },
       contexts: ["tab"],
     });
   }
@@ -56,12 +60,31 @@ async function rebuildMenu() {
   }
 }
 
+async function getTargetTabs(tab) {
+  const highlighted = await browser.tabs.query({ windowId: tab.windowId, highlighted: true });
+  return highlighted.some(({ id }) => id === tab.id) ? highlighted : [tab];
+}
+
+async function disableCurrentSpace(tab) {
+  const tabs = (await getTargetTabs(tab)).filter(({ pinned }) => !pinned);
+  const current = await Promise.all(tabs.map(({ id }) => getTabWorkspace(id)));
+  const workspaces = await loadWorkspaces();
+  await Promise.all(
+    workspaces.map(({ id }) =>
+      browser.menus.update(MOVE_PREFIX + id, {
+        enabled: current.some((workspaceId) => workspaceId !== id),
+      }),
+    ),
+  );
+}
+
 async function adaptMenu({ contexts }, tab) {
   if (!contexts.includes("tab") || !tab) {
     return;
   }
   await Promise.all([
     browser.menus.update(MOVE_MENU, { visible: !tab.pinned }),
+    disableCurrentSpace(tab),
     ...Object.keys(PINNED_MENU).map((id) => browser.menus.update(id, { visible: tab.pinned })),
   ]);
   await browser.menus.refresh();
@@ -80,7 +103,9 @@ async function runCommand(command, tab) {
     return;
   }
   const windowId = tab?.windowId ?? (await browser.windows.getLastFocused()).id;
-  if (command === "next-workspace") {
+  if (command === "clear-tabs") {
+    await clearTabs(windowId, (await getActiveWorkspace(windowId)).id);
+  } else if (command === "next-workspace") {
     await cycleWorkspace(windowId, 1);
   } else if (command === "previous-workspace") {
     await cycleWorkspace(windowId, -1);
@@ -101,15 +126,13 @@ async function runMenuItem({ menuItemId }, tab) {
   if (!String(menuItemId).startsWith(MOVE_PREFIX)) {
     return;
   }
-  const highlighted = await browser.tabs.query({ windowId: tab.windowId, highlighted: true });
-  const tabs = highlighted.some(({ id }) => id === tab.id) ? highlighted : [tab];
-  await moveTabs(tabs, menuItemId.slice(MOVE_PREFIX.length));
+  await moveTabs(await getTargetTabs(tab), menuItemId.slice(MOVE_PREFIX.length));
 }
 
 let menuSignature = "";
 
 async function refreshMenu() {
-  const signature = JSON.stringify((await loadWorkspaces()).map(({ id, name }) => [id, name]));
+  const signature = JSON.stringify((await loadWorkspaces()).map(({ id, name, icon }) => [id, name, icon]));
   if (signature !== menuSignature) {
     menuSignature = signature;
     await rebuildMenu();

@@ -179,7 +179,7 @@ class WorkspacesTest(unittest.TestCase):
             time.sleep(0.8)
             self.assertEqual(self.state()[0], expected)
 
-    def test_7c_sidebar_shows_workspace_name_and_one_new_tab_button(self):
+    def test_7c_sidebar_shows_workspace_name_above_one_new_tab_button(self):
         header, buttons = self.firefox.chrome(
             """
             const strip = document.getElementById("tabbrowser-arrowscrollbox");
@@ -187,12 +187,12 @@ class WorkspacesTest(unittest.TestCase):
               .map(id => document.getElementById(id).getBoundingClientRect())
               .filter(box => box.width > 0);
             return [getComputedStyle(strip, "::before").backgroundImage,
-              buttons.map(box => window.innerHeight - box.bottom)];
+              buttons.map(box => box.top - strip.getBoundingClientRect().top)];
             """
         )
         self.assertIn("url(", header)
         self.assertEqual(len(buttons), 1)
-        self.assertLess(buttons[0], 12)
+        self.assertTrue(30 <= buttons[0] <= 44, buttons)
 
     def test_8_restart_keeps_workspaces(self):
         before = self.visible()

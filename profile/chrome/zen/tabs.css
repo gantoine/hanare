@@ -6,7 +6,18 @@
   --tab-border-radius: var(--zen-tab-radius) !important;
 
   .tab-label {
-    font-size: 13.5px;
+    font-size: 13.75px;
+  }
+
+  .tabbrowser-tab:not([pinned])  .tab-icon-stack {
+    margin-inline-end: 3px !important;
+  }
+
+  .tab-close-button {
+    width: 24px !important;
+    height: 24px !important;
+    padding: 5px !important;
+    border-radius: 8px !important;
   }
 
   .tabbrowser-tab {
@@ -20,7 +31,7 @@
 
     &[selected] > .tab-stack > .tab-background {
       background-color: var(--zen-tab-surface) !important;
-      box-shadow: 0 1px 2px rgb(0 0 0 / 0.08) !important;
+      box-shadow: none !important;
       outline: none !important;
     }
 

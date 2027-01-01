@@ -3,8 +3,12 @@
   --tab-pinned-min-width: 64px !important;
   --tab-height-with-margin-padding: calc(var(--tab-min-height) + 2 * var(--tab-margin-block));
 
+  .tab-icon-image {
+    opacity: 1 !important;
+  }
+
   .tabbrowser-tab:not([selected], [multiselected]) > .tab-stack > .tab-background {
-    background-color: var(--zen-tab-surface-hover) !important;
+    background-color: var(--zen-tab-surface) !important;
   }
 
   .tabbrowser-tab:is([selected], :hover) > .tab-stack > .tab-background {

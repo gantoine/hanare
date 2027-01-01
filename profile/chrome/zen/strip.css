@@ -83,9 +83,51 @@
 
 #sidebar-container[sidebar-launcher-expanded]:has(
     ~ #sidebar-box[sidebarcommand="zen-workspaces_firefox-zen_local-sidebar-action"]:not([hidden])
-  )
-  :is(#tabs-newtab-button, #vertical-tabs-newtab-button) {
-  visibility: hidden !important;
+  ) {
+  #vertical-tabs-newtab-button {
+    display: none !important;
+  }
+
+  #tabbrowser-arrowscrollbox-periphery {
+    display: flex !important;
+    order: -1;
+  }
+
+  .tabbrowser-tab:not([pinned]) {
+    scroll-margin-block-start: 44px;
+  }
+
+  #tabs-newtab-button {
+    display: flex !important;
+    position: static !important;
+    justify-content: start !important;
+    gap: 10px;
+    width: auto !important;
+    height: 36px !important;
+    margin: 2px 9px !important;
+    padding: 0 8px !important;
+    border-radius: var(--zen-tab-radius) !important;
+    opacity: 0.8;
+    flex: 1;
+
+    &:hover {
+      background: var(--zen-tab-surface-hover) !important;
+    }
+
+    .toolbarbutton-icon {
+      width: 16px !important;
+      height: 16px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: none !important;
+    }
+
+    .toolbarbutton-text {
+      display: flex !important;
+      padding: 0 !important;
+      font-size: 13.75px;
+    }
+  }
 }
 
 #sidebar-container:not([sidebar-launcher-expanded])
