@@ -6,7 +6,7 @@ import zlib
 
 from marionette import Firefox
 
-PANEL = "zenfox_gantoine_com-sidebar-action"
+PANEL = "hanare_gantoine_com-sidebar-action"
 BUTTON_PITCH = 32
 
 

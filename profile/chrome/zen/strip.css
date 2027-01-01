@@ -3,7 +3,7 @@
   --zen-create-height: 0px;
   --zen-create-start: calc(100% - 7px);
 
-  &:has(#nav-bar #zenfox_gantoine_com-BAP[badge="+"]) {
+  &:has(#nav-bar #hanare_gantoine_com-BAP[badge="+"]) {
     --zen-create-height: 125px;
     --zen-create-start: calc(100% - 11px - min(190px, 100% - 18px));
   }
@@ -13,7 +13,7 @@
   anchor-name: --zen-launcher;
 }
 
-#sidebar-box[sidebarcommand="zenfox_gantoine_com-sidebar-action"] {
+#sidebar-box[sidebarcommand="hanare_gantoine_com-sidebar-action"] {
   position: absolute !important;
   inset-inline: anchor(--zen-launcher start) anchor(--zen-launcher end) !important;
   inset-block: auto 0 !important;
@@ -97,7 +97,7 @@
 }
 
 #sidebar-container:not([sidebar-launcher-expanded])
-  ~ #sidebar-box[sidebarcommand="zenfox_gantoine_com-sidebar-action"] {
+  ~ #sidebar-box[sidebarcommand="hanare_gantoine_com-sidebar-action"] {
   visibility: hidden !important;
 }
 
@@ -129,7 +129,7 @@
 
 :root:has(#nav-bar toolbarbutton[label^="Space: "][label*="\2064"])
   #sidebar-container[sidebar-launcher-expanded]:has(
-    ~ #sidebar-box[sidebarcommand="zenfox_gantoine_com-sidebar-action"]:not([hidden])
+    ~ #sidebar-box[sidebarcommand="hanare_gantoine_com-sidebar-action"]:not([hidden])
   )
   :is(#tabs-newtab-button, #vertical-tabs-newtab-button) {
   display: none !important;

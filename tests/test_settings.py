@@ -4,7 +4,7 @@ import unittest
 
 from marionette import Firefox
 
-MENU = "zenfox_gantoine_com-BAP"
+MENU = "hanare_gantoine_com-BAP"
 
 
 class SettingsTest(unittest.TestCase):
@@ -40,7 +40,7 @@ class SettingsTest(unittest.TestCase):
         self.assertFalse(self.firefox.page("return !!document.getElementById('address-bar')"))
         self.firefox.page("document.getElementById('open-settings').click()")
         time.sleep(1.5)
-        self.assertEqual(self.firefox.chrome("return gBrowser.selectedTab.label"), "zenfox Settings")
+        self.assertEqual(self.firefox.chrome("return gBrowser.selectedTab.label"), "Hanare Settings")
         self.firefox.enter_tab("settings.html")
         values = self.firefox.page(
             """

@@ -11,7 +11,7 @@
   position: relative;
 }
 
-moz-button:is([view="viewCustomizeSidebar"], [view="viewCPMSidebar"], [view="zenfox_gantoine_com-sidebar-action"], .more-tools-button) {
+moz-button:is([view="viewCustomizeSidebar"], [view="viewCPMSidebar"], [view="hanare_gantoine_com-sidebar-action"], .more-tools-button) {
   display: none !important;
 }
 

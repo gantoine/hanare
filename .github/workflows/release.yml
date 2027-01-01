@@ -67,8 +67,8 @@ jobs:
       - name: Package
         run: |
           mkdir dist
-          mv signed/*.xpi "dist/zenfox-$GITHUB_REF_NAME.xpi"
-          zip -qr "dist/zenfox-profile-$GITHUB_REF_NAME.zip" profile scripts/install.sh
+          mv signed/*.xpi "dist/hanare-$GITHUB_REF_NAME.xpi"
+          zip -qr "dist/hanare-profile-$GITHUB_REF_NAME.zip" profile scripts/install.sh
 
       - name: Publish the release
         env:

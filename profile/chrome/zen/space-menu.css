@@ -9,7 +9,7 @@
     z-index: 3 !important;
   }
 
-  #nav-bar #zenfox_gantoine_com-BAP {
+  #nav-bar #hanare_gantoine_com-BAP {
     position: fixed !important;
     top: calc(anchor(--zen-space-header top) + 2px) !important;
     left: calc(anchor(--zen-space-header right) + 7px) !important;
@@ -42,14 +42,14 @@
 }
 
 :root:not([customizing]):not(:has(#tabbrowser-tabbox[sidebar-positionend]))
-  #nav-bar-customization-target > :is(#sidebar-button, #zenfox_gantoine_com-browser-action) {
+  #nav-bar-customization-target > :is(#sidebar-button, #hanare_gantoine_com-browser-action) {
   order: -1;
 }
 
-:root:not(:has(#sidebar-container:hover)) #nav-bar #zenfox_gantoine_com-BAP[label*="\2063"]:not(:hover, :focus-visible, [open]) {
+:root:not(:has(#sidebar-container:hover)) #nav-bar #hanare_gantoine_com-BAP[label*="\2063"]:not(:hover, :focus-visible, [open]) {
   opacity: 0 !important;
 }
 
-#zenfox_gantoine_com-BAP[badge="+"] .toolbarbutton-badge {
+#hanare_gantoine_com-BAP[badge="+"] .toolbarbutton-badge {
   display: none !important;
 }

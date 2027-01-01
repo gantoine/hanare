@@ -4,7 +4,7 @@ import unittest
 
 from marionette import Firefox
 
-BUTTON = "zenfox_gantoine_com-BAP"
+BUTTON = "hanare_gantoine_com-BAP"
 
 
 class SpaceMenuTest(unittest.TestCase):

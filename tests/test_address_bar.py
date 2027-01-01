@@ -7,7 +7,7 @@ from pages import serve
 
 BUTTONS = ["sidebar-button", "back-button", "forward-button", "reload-button", "unified-extensions-button",
            "PanelUI-menu-button"]
-MENU = "zenfox_gantoine_com-BAP"
+MENU = "hanare_gantoine_com-BAP"
 
 
 class AddressBarTest(unittest.TestCase):

@@ -5,8 +5,8 @@ import unittest
 from marionette import ADDON_ID, Firefox
 from pages import serve
 
-ACTION = "zenfox_gantoine_com-BAP"
-EXPAND = "pageAction-urlbar-zenfox_gantoine_com"
+ACTION = "hanare_gantoine_com-BAP"
+EXPAND = "pageAction-urlbar-hanare_gantoine_com"
 
 
 class TabsTest(unittest.TestCase):

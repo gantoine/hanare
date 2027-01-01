@@ -11,7 +11,7 @@
     z-index: 3 !important;
   }
 
-  #pageAction-urlbar-zenfox_gantoine_com > .urlbar-icon {
+  #pageAction-urlbar-hanare_gantoine_com > .urlbar-icon {
     list-style-image: url("chrome://browser/skin/fullscreen.svg") !important;
     -moz-context-properties: fill, fill-opacity;
     fill: currentColor;
@@ -26,7 +26,7 @@
     contain: none !important;
   }
 
-  #urlbar:not([open]) #pageAction-urlbar-zenfox_gantoine_com,
+  #urlbar:not([open]) #pageAction-urlbar-hanare_gantoine_com,
   #tabbrowser-tabs .tabbrowser-tab[selected] .tab-close-button {
     display: flex !important;
     position: fixed !important;
@@ -48,7 +48,7 @@
     top: calc(anchor(--zen-page top) + 28px) !important;
   }
 
-  #urlbar:not([open]) #pageAction-urlbar-zenfox_gantoine_com {
+  #urlbar:not([open]) #pageAction-urlbar-hanare_gantoine_com {
     top: calc(anchor(--zen-page top) + 72px) !important;
   }
 }

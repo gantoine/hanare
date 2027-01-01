@@ -1,10 +1,18 @@
 <h1 align="center">
   <img src="extension/icons/icon.svg" height="128" alt=""><br>
-  Zenfox<br>
+  Hanare<br>
   <sup><sub>Zen-style spaces and styling for vanilla Firefox</sub></sup>
 </h1>
 
-Zenfox needs Firefox 162 or later. It has two parts:
+<p align="center">
+  <a href="https://addons.mozilla.org/firefox/addon/hanare@gantoine.com/"><img src=".github/images/get-the-addon.png" height="60" alt="Get the add-on for Firefox"></a>
+</p>
+
+<p align="center">
+  <img src=".github/images/screenshot.png" alt="A Firefox window with a gradient theme. The sidebar shows pinned tabs, the tabs of the Travel space and the icons of four spaces.">
+</p>
+
+Hanare needs Firefox 162 or later. It has two parts:
 
 - `extension/`: spaces, each with its own tabs, icon and theme
 - `profile/`: Firefox settings (`user.js`) and CSS (`userChrome.css`)
@@ -19,13 +27,15 @@ This opens Firefox with a separate profile, so your own profile isn't touched.
 
 ## Install
 
-Download both files from the [latest release](https://github.com/gantoine/zenfox/releases/latest).
+Get the extension from the [Firefox add-on store](https://addons.mozilla.org/firefox/addon/hanare@gantoine.com/). Firefox keeps it up to date.
+
+Then add the Zen styling, which an extension can't install:
 
 1. Open `about:profiles` and copy the Root Directory of the profile you use. Then quit Firefox.
-2. Unzip `zenfox-profile-<version>.zip`, and in that folder run `scripts/install.sh "<Root Directory>"`.
-3. Open Firefox, go to `about:addons`, click the gear, choose Install Add-on From File… and pick `zenfox-<version>.xpi`.
+2. Download `hanare-profile-<version>.zip` from the [latest release](https://github.com/gantoine/hanare/releases/latest) and unzip it. In that folder, run `scripts/install.sh "<Root Directory>"`.
+3. Open Firefox again.
 
-To update, do the same with the newer files. Your spaces and settings are kept.
+To update the styling, do the same with the newer file. Your spaces and settings are kept.
 
 The first time the extension hides tabs, Firefox asks whether to keep them hidden. Choose "Keep Tabs Hidden".
 
@@ -68,7 +78,7 @@ Space Routing… in the menu lists sites that belong to a space. When a new tab 
 
 - Closing a tab returns you to the tab you used last in that space.
 - Links from a pinned tab to another site open in a preview. Close the preview, or click the button below the close button to keep it as an ordinary tab.
-- Right-click a pinned tab and open the Zenfox submenu to go back to the page you pinned, or to pin the current page instead.
+- Right-click a pinned tab and open the Hanare submenu to go back to the page you pinned, or to pin the current page instead.
 
 ## Themes
 
@@ -100,10 +110,10 @@ The tests put the sidebar on the left. Set `SIDEBAR=right` to test with it on th
 
        git tag 0.7.1 && git push origin 0.7.1
 
-The tag starts a workflow that has Mozilla sign the extension as unlisted, so it isn't in the add-on store. The workflow then publishes a release with the two files listed under [Install](#install). It needs the repository secrets `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET` from [addons.mozilla.org](https://addons.mozilla.org/developers/addon/api/key/).
+The tag starts a workflow that has Mozilla sign the extension as unlisted, so it isn't in the add-on store. The workflow then publishes a release with the signed extension and the profile files. It needs the repository secrets `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET` from [addons.mozilla.org](https://addons.mozilla.org/developers/addon/api/key/).
 
 Mozilla signs each version only once. If signing worked but a later step failed, download the signed file from Mozilla or raise the version.
 
 ## License
 
-`extension/zen` contains code and images from Zen Browser under the Mozilla Public License 2.0. See `extension/zen/NOTICE`.
+[Mozilla Public License 2.0](LICENSE). `extension/zen` contains code and images from Zen Browser under the same license. See `extension/zen/NOTICE`.

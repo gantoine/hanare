@@ -4,7 +4,7 @@ import unittest
 
 from marionette import Firefox
 
-ACTION = "zenfox_gantoine_com-BAP"
+ACTION = "hanare_gantoine_com-BAP"
 ROWS = {"space": 142, "folder": 110, "tab": 68}
 
 
