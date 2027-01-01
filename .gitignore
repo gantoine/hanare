@@ -7,3 +7,4 @@ signed/
 .env
 web-ext-artifacts/
 .venv/
+.claude/worktrees/
