@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Locks web-ext and its dependencies for the workflows",
+  "dependencies": {
+    "web-ext": "10.10.0"
+  }
+}

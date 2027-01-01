@@ -58,8 +58,8 @@
     }
 
     #star-button-box,
-    #identity-icon-label,
-    #trust-label {
+    #identity-box:not(.notSecureText) #identity-icon-label,
+    #trust-icon-container:not(.insecure) #trust-label {
       display: none !important;
     }
   }

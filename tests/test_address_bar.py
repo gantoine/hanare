@@ -3,6 +3,7 @@ import time
 import unittest
 
 from marionette import Firefox
+from pages import serve
 
 BUTTONS = ["sidebar-button", "back-button", "forward-button", "reload-button", "unified-extensions-button",
            "PanelUI-menu-button"]
@@ -14,6 +15,7 @@ class AddressBarTest(unittest.TestCase):
         self.firefox = Firefox(preferences={
             "browser.toolbars.bookmarks.visibility": "never",
             "browser.urlbar.suggest.searches": False,
+            "network.dns.localDomains": "insecure.test",
         })
         self.addCleanup(self.firefox.cleanup)
         self.firefox.start()
@@ -119,6 +121,31 @@ class AddressBarTest(unittest.TestCase):
         self.firefox.open_popup()
         self.firefox.page("document.getElementById('new-workspace').click()")
         time.sleep(1.2)
+        self.assert_in_sidebar()
+
+    def test_insecure_pages_keep_their_warning(self):
+        server = serve()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        label = """
+            const label = document.getElementById("trust-label");
+            const box = label.getBoundingClientRect();
+            const bar = document.getElementById("urlbar").getBoundingClientRect();
+            return [label.value || label.textContent, box.width, box.left >= bar.left && box.right <= bar.right];
+            """
+        def visit(host):
+            self.firefox.chrome(
+                "gBrowser.selectedTab = gBrowser.addTrustedTab(args[0])", f"http://{host}:{server.server_address[1]}/")
+            time.sleep(2)
+            return self.firefox.chrome(label)
+
+        self.move_bar("sidebar")
+        self.assertEqual(visit("127.0.0.1")[1], 0)
+        text, width, is_inside = visit("insecure.test")
+        self.picture("insecure")
+        self.assertEqual(text, "Not Secure")
+        self.assertGreater(width, 40)
+        self.assertTrue(is_inside)
         self.assert_in_sidebar()
 
     def test_bookmarks_toolbar_sits_above_the_page(self):
