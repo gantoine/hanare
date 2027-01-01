@@ -17,6 +17,7 @@ import {
   createFolder,
   createTab,
   cycleWorkspace,
+  dropTabs,
   editWorkspace,
   expandPreview,
   getActiveWorkspace,
@@ -34,7 +35,6 @@ import {
   removeWorkspace,
   reorderWorkspaces,
   repaintWindows,
-  setMediaCount,
   switchToPosition,
   switchWorkspace,
   unloadOtherWorkspaces,
@@ -180,7 +180,7 @@ const requests = {
       await repaintWindows();
     }
   },
-  media: ({ windowId, count }) => setMediaCount(windowId, count),
+  "drop-tabs": ({ windowId, workspaceId, url }) => dropTabs(windowId, workspaceId, url),
   reorder: ({ order }) => reorderWorkspaces(order),
   cycle: ({ windowId, step }) => cycleWorkspace(windowId, step),
   "create-folder": ({ windowId }) => createFolder(windowId),

@@ -2,7 +2,7 @@
 
 Zen-style workspaces and styling for regular Firefox (162 or later).
 
-- `extension/`: workspaces, each with its own tabs, icon and theme, plus media cards
+- `extension/`: workspaces, each with its own tabs, icon and theme
 - `profile/`: Firefox settings (`user.js`) and CSS (`userChrome.css`)
 
 ## Try it
@@ -27,7 +27,7 @@ The first time tabs are hidden, Firefox asks about it. Choose "Keep Tabs Hidden"
 
 ## Spaces menu
 
-Click … next to the space's name to rename, clear, unload, create or delete spaces. While the sidebar is collapsed, click the space's icon in the toolbar instead. Clearing closes the space's tabs except folders and pinned tabs, and Cmd+Shift+T brings them back. Click the icons at the bottom of the sidebar to switch, and scroll over them to move to the next one, and drag them to reorder. With an icon focused, Option+Left or Right moves it. Unloading frees the memory of a space's tabs in that window; they load again when you open them.
+Click … next to the space's name to rename, clear, unload, create or delete spaces. While the sidebar is collapsed, click the space's icon in the toolbar instead. Clearing closes the space's tabs except folders and pinned tabs, and Cmd+Shift+T brings them back. Click the icons at the bottom of the sidebar to switch, and scroll over them to move to the next one, and drag them to reorder. With an icon focused, Option+Left or Right moves it. Drag a tab, or several selected tabs, onto another space's icon to move them there. Unloading frees the memory of a space's tabs in that window; they load again when you open them.
 
 ## Settings
 
@@ -64,10 +64,6 @@ Choose Theme… in that menu.
 - Drag the large dot to change the colors, and click the pad to move it there. Right-click a dot to remove one.
 - The slider sets the color strength.
 - Drag the handle around the dial to set the texture strength, and click the dial to change the texture.
-
-## Media
-
-Other tabs with sound get a card above the space icons, even when they're in another space. Use it to go to the tab, mute it or dismiss the card. Use your keyboard's media keys to pause and skip.
 
 ## Shortcuts on macOS
 

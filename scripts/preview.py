@@ -24,7 +24,7 @@ PROFILE = ROOT / ".dev-profile"
 
 
 def is_open(profile):
-    return subprocess.run(["lsof", "--", str(profile / ".parentlock")], capture_output=True).returncode == 0
+    return subprocess.run(["lsof", "--", str(profile / ".parentlock")], capture_output=True, check=False).returncode == 0
 
 
 if is_open(PROFILE):

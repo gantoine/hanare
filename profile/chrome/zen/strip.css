@@ -1,33 +1,12 @@
 :root {
   --zen-strip-row: 37px;
-  --zen-media-card: 56px;
-  --zen-media-height: 0px;
   --zen-create-height: 0px;
-  --zen-create-start: calc(100% - 9px);
+  --zen-create-start: calc(100% - 7px);
 
   &:has(#nav-bar #zenfox_gantoine_com-BAP[badge="+"]) {
-    --zen-create-height: 123px;
-    --zen-create-start: calc(100% - 9px - min(190px, 100% - 18px));
+    --zen-create-height: 125px;
+    --zen-create-start: calc(100% - 11px - min(190px, 100% - 18px));
   }
-
-  &:has(#nav-bar toolbarbutton[label^="Space: "][label$=" · 1 media"]) {
-    --zen-media-height: var(--zen-media-card);
-  }
-
-  &:has(#nav-bar toolbarbutton[label^="Space: "][label$=" · 2 media"]) {
-    --zen-media-height: calc(2 * var(--zen-media-card));
-  }
-
-  &:has(#nav-bar toolbarbutton[label^="Space: "][label$=" · 3 media"]) {
-    --zen-media-height: calc(3 * var(--zen-media-card));
-  }
-}
-
-#sidebar-container[sidebar-launcher-expanded]:has(
-    ~ #sidebar-box[sidebarcommand="zenfox_gantoine_com-sidebar-action"]:not([hidden])
-  )
-  #vertical-tabs {
-  margin-block-end: var(--zen-media-height);
 }
 
 #sidebar-container {
@@ -42,24 +21,21 @@
   width: auto !important;
   min-width: 0 !important;
   max-width: none !important;
-  height: calc(var(--zen-strip-row) + max(var(--zen-media-height), var(--zen-create-height))) !important;
+  height: calc(var(--zen-strip-row) + var(--zen-create-height)) !important;
   min-height: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
   background: transparent !important;
   --zen-row-top: calc(100% - var(--zen-strip-row));
-  --zen-media-top: calc(var(--zen-row-top) - var(--zen-media-height));
   clip-path: polygon(
     var(--zen-create-start) calc(var(--zen-row-top) - var(--zen-create-height)),
-    calc(100% - 9px) calc(var(--zen-row-top) - var(--zen-create-height)),
-    calc(100% - 9px) var(--zen-media-top),
-    100% var(--zen-media-top),
+    calc(100% - 7px) calc(var(--zen-row-top) - var(--zen-create-height)),
+    calc(100% - 7px) var(--zen-row-top),
+    100% var(--zen-row-top),
     100% 100%,
     46px 100%,
     46px var(--zen-row-top),
-    0 var(--zen-row-top),
-    0 var(--zen-media-top),
-    var(--zen-create-start) var(--zen-media-top)
+    var(--zen-create-start) var(--zen-row-top)
   );
 
   :is(#sidebar-header, #sidebar-panel-header) {

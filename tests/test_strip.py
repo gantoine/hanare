@@ -152,6 +152,120 @@ class StripTest(unittest.TestCase):
                 self.assertNotEqual(self.workspace(), before)
         self.assertEqual(self.workspace(), before)
 
+    def drag_tab(self, position, count=3):
+        """Headless Firefox starts a tab drag but doesn't continue it, so send the remaining events."""
+        tab = self.firefox.chrome(
+            "const box = gBrowser.selectedTab.getBoundingClientRect();"
+            "return [Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2)];")
+        x, y, width, height = self.box()
+        self.firefox.pointer(
+            "chrome",
+            {"type": "pointerMove", "x": tab[0], "y": tab[1]},
+            {"type": "pointerDown", "button": 0},
+            {"type": "pointerMove", "x": tab[0] + 3, "y": tab[1] + 12, "duration": 150},
+            {"type": "pointerMove", "x": tab[0] + 3, "y": tab[1] + 16, "duration": 50},
+        )
+        target = round(x + width / 2 + (position - (count - 1) / 2) * BUTTON_PITCH)
+        can_drop = self.firefox.chrome(
+            """
+            const [startX, startY, iconX, iconY] = args;
+            const session = Cc["@mozilla.org/widget/dragservice;1"].getService(Ci.nsIDragService)
+              .getCurrentSession(window);
+            const wait = time => new Promise(resolve => setTimeout(resolve, time));
+            let x, y;
+            const send = async (type, newX = x, newY = y) => {
+              [x, y] = [newX, newY];
+              let target = document.elementFromPoint(x, y);
+              let view = window;
+              let box = { x: 0, y: 0 };
+              if (target.id === "sidebar") {
+                box = target.getBoundingClientRect();
+                view = target.contentWindow;
+                target = view.document.getElementById("webext-panels-browser");
+              }
+              view.windowUtils.dispatchDOMEventViaPresShellForTesting(target, new view.DragEvent(type, {
+                bubbles: true, cancelable: true, view, clientX: x - box.x, clientY: y - box.y,
+                screenX: window.mozInnerScreenX + x, screenY: window.mozInnerScreenY + y,
+                dataTransfer: session.dataTransfer,
+              }));
+              await wait(120);
+            };
+            const list = document.getElementById("tabbrowser-arrowscrollbox").getBoundingClientRect();
+            for (let step = startY + 20; step < list.bottom - 20; step += 40) {
+              await send("dragover", startX, step);
+            }
+            await send("dragover", iconX, iconY);
+            await send("dragover");
+            const canDrop = session.canDrop && session.dragAction !== Ci.nsIDragService.DRAGDROP_ACTION_NONE;
+            if (canDrop) await send("drop");
+            const scale = window.devicePixelRatio;
+            session.setDragEndPointForTests(
+              (window.mozInnerScreenX + x) * scale, (window.mozInnerScreenY + y) * scale);
+            session.endDragSession(true);
+            return canDrop;
+            """, *tab, target, round(y + height - 21))
+        self.assertIsInstance(can_drop, bool, can_drop)
+        self.firefox.pointer("chrome", {"type": "pointerUp", "button": 0})
+        time.sleep(1)
+        return can_drop
+
+    def visible_tabs(self):
+        return self.firefox.chrome("return gBrowser.visibleTabs.map(tab => tab.label)")
+
+    def open_tabs(self, *names):
+        self.firefox.chrome(
+            """
+            const triggeringPrincipal = Services.scriptSecurityManager.getSystemPrincipal();
+            for (const name of args[0]) {
+              gBrowser.selectedTab = gBrowser.addTab(`data:text/html,<title>${name}</title>`, { triggeringPrincipal });
+            }
+            """, names)
+        time.sleep(1)
+
+    def test_6_dragging_tabs_onto_an_icon_moves_them(self):
+        self.click(0)
+        start = self.workspace()
+        self.open_tabs("Stays", "One", "Two")
+        windows = "return [...Services.wm.getEnumerator('navigator:browser')].length"
+        self.assertEqual(self.firefox.chrome(windows), 1)
+        self.assertFalse(self.drag_tab(0))
+        self.assertEqual(self.firefox.chrome(windows), 1)
+        self.assertEqual(self.workspace(), start)
+        self.assertTrue(self.drag_tab(1))
+        self.assertNotEqual(self.workspace(), start)
+        self.assertIn("Two", self.visible_tabs())
+        self.assertNotIn("One", self.visible_tabs())
+        self.click(0)
+        self.assertNotIn("Two", self.visible_tabs())
+        self.select_tabs("One", "Stays")
+        self.assertTrue(self.drag_tab(2))
+        self.assertLessEqual({"One", "Stays"}, set(self.visible_tabs()))
+        self.assertEqual(self.firefox.chrome(windows), 1)
+
+    def select_tabs(self, *names):
+        self.firefox.chrome(
+            """
+            const [first, ...others] = args[0].map(name => gBrowser.visibleTabs.find(tab => tab.label === name));
+            gBrowser.selectedTab = first;
+            others.forEach(tab => gBrowser.addToMultiSelectedTabs(tab));
+            """, names)
+        time.sleep(0.5)
+
+    def assert_tabs_are_in_place(self):
+        tops = self.firefox.chrome(
+            "return gBrowser.visibleTabs.filter(tab => !tab.pinned).map(tab => tab.getBoundingClientRect().y)")
+        gaps = {round(below - above) for above, below in zip(tops[1:], tops[2:])}
+        self.assertEqual(gaps, {40}, tops)
+
+    def test_7_dragging_a_tab_away_leaves_the_others_in_place(self):
+        self.click(0)
+        self.open_tabs("A1", "A2", "A3", "A4")
+        self.select_tabs("A2")
+        self.assertTrue(self.drag_tab(1))
+        self.click(0)
+        self.assertNotIn("A2", self.visible_tabs())
+        self.assert_tabs_are_in_place()
+
     def tearDown(self):
         if directory := os.environ.get("SCREENSHOTS"):
             self.firefox.screenshot(f"{directory}/strip_{self._testMethodName}.png")

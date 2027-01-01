@@ -3,7 +3,7 @@ import { reportSystemScheme } from "../lib/scheme.js";
 import { backgroundStyle, paintWorkspace } from "../lib/theme.js";
 import { setUpCreateMenu } from "./create.js";
 import { makeSortable } from "./sortable.js";
-import { watchMedia } from "./media.js";
+import { acceptTabs } from "./tab-drop.js";
 
 const WINDOW_CHECK_INTERVAL = 250;
 const FIRST_SCROLL_DISTANCE = 10;
@@ -105,6 +105,9 @@ browser.runtime.onMessage.addListener((message) => {
 
 setUpCreateMenu(document.getElementById("create"), createMenu, windowId);
 makeSortable(strip, (order) => browser.runtime.sendMessage({ type: "reorder", order }));
+acceptTabs(strip, (workspaceId, url) =>
+  browser.runtime.sendMessage({ type: "drop-tabs", windowId, workspaceId, url }),
+);
 let scrolled = 0;
 let distance = FIRST_SCROLL_DISTANCE;
 let lastScroll = 0;
@@ -137,4 +140,3 @@ document.addEventListener("dragstart", (event) => event.preventDefault());
 await render();
 reportSystemScheme();
 setInterval(checkGeometry, WINDOW_CHECK_INTERVAL);
-await watchMedia(windowId);

@@ -23,6 +23,7 @@ const ACTIVATION_ATTEMPTS = 3;
 const NEW_TAB_PAGES = ["about:newtab", "about:home"];
 const BLANK_PAGES = [...NEW_TAB_PAGES, "about:blank"];
 const NO_GROUP = -1;
+const DRAG_CLEANUP_TIME = 200;
 const openedBlank = new Set();
 
 function find(workspaces, workspaceId) {
@@ -43,20 +44,10 @@ async function tabsWithWorkspace(windowId) {
   );
 }
 
-const mediaKey = (windowId) => `media-${windowId}`;
-
 async function windowTitle(windowId, { name }) {
-  const key = mediaKey(windowId);
-  const { [key]: count } = await browser.storage.session.get(key);
   const [activeTab] = await browser.tabs.query({ windowId, active: true });
   const isPreview = activeTab && (await preview.get(activeTab.id));
-  return [
-    `Space: ${name}${await getStyleMarkers()}`,
-    isPreview && "preview",
-    count && `${count} media`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  return `Space: ${name}${await getStyleMarkers()}${isPreview ? " · preview" : ""}`;
 }
 
 async function paintWindow(windowId, workspace) {
@@ -76,11 +67,6 @@ async function paintWindow(windowId, workspace) {
 async function refreshTitle(windowId) {
   const workspace = await getActiveWorkspace(windowId);
   await browser.action.setTitle({ windowId, title: await windowTitle(windowId, workspace) });
-}
-
-export async function setMediaCount(windowId, count) {
-  await browser.storage.session.set({ [mediaKey(windowId)]: count });
-  await refreshTitle(windowId);
 }
 
 export async function repaintWindows(workspaceId) {
@@ -414,6 +400,20 @@ export async function moveTabs(tabs, workspaceId) {
     await updateVisibility(windowId, (await getActiveWorkspace(windowId)).id);
   }
   await linkTabsByLastUse(windowId);
+}
+
+// Dragging a tab selects it, so the dragged tabs are the highlighted ones.
+export async function dropTabs(windowId, workspaceId, url) {
+  const activeTabs = await browser.tabs.query({ active: true });
+  const sources = activeTabs.filter((tab) => tab.url === url);
+  const isFromOtherWindow = sources.length && !sources.some((tab) => tab.windowId === windowId);
+  if (isFromOtherWindow) {
+    return;
+  }
+  const tabs = await browser.tabs.query({ windowId, highlighted: true });
+  // Firefox puts the tabs back in place just after the drop, but skips any that are hidden by then.
+  await new Promise((resolve) => setTimeout(resolve, DRAG_CLEANUP_TIME));
+  await moveTabs(tabs, workspaceId);
 }
 
 export async function handleTabCreated({ id: tabId }) {
