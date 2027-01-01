@@ -5,7 +5,7 @@
 </h1>
 
 <p align="center">
-  <a href="https://addons.mozilla.org/firefox/addon/hanare@gantoine.com/"><img src=".github/images/get-the-addon.png" height="60" alt="Get the add-on for Firefox"></a>
+  <a href="https://addons.mozilla.org/firefox/addon/hanare@gantoine.com/"><img src=".github/images/add-to-firefox.svg" height="44" alt="Add to Firefox"></a>
 </p>
 
 <p align="center">
