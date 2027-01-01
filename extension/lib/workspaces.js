@@ -147,8 +147,7 @@ export async function switchWorkspace(windowId, workspaceId) {
   if (target) {
     await activateTab(windowId, target.id);
   } else {
-    const created = await browser.tabs.create({ windowId });
-    await setTabWorkspace(created.id, workspaceId);
+    await createTab(windowId, workspaceId);
   }
   await updateVisibility(windowId, workspaceId);
   await paintWindow(windowId, workspace);
@@ -222,15 +221,24 @@ async function discardTabs(tabs) {
   await browser.tabs.discard(loaded.map(({ id }) => id));
 }
 
+export async function createTab(windowId, workspaceId) {
+  const created = await browser.tabs.create({ windowId });
+  await setTabWorkspace(created.id, workspaceId);
+  return created.id;
+}
+
+export async function createFolder(windowId) {
+  const tabId = await createTab(windowId, (await getActiveWorkspace(windowId)).id);
+  await browser.tabs.group({ tabIds: [tabId], createProperties: { windowId } });
+}
+
 async function openBlankTab(windowId, workspaceId, tabs) {
   const blank = tabs.find(({ url }) => BLANK_PAGES.includes(url));
   if (blank) {
     await activateTab(windowId, blank.id);
     return blank.id;
   }
-  const created = await browser.tabs.create({ windowId });
-  await setTabWorkspace(created.id, workspaceId);
-  return created.id;
+  return createTab(windowId, workspaceId);
 }
 
 export async function unloadWorkspace(windowId, workspaceId) {

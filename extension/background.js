@@ -6,6 +6,8 @@ import { loadWorkspaces } from "./lib/store.js";
 import {
   addWorkspace,
   clearTabs,
+  createFolder,
+  createTab,
   cycleWorkspace,
   editWorkspace,
   expandPreview,
@@ -136,6 +138,9 @@ const requests = {
   media: ({ windowId, count }) => setMediaCount(windowId, count),
   reorder: ({ order }) => reorderWorkspaces(order),
   cycle: ({ windowId, step }) => cycleWorkspace(windowId, step),
+  "create-folder": ({ windowId }) => createFolder(windowId),
+  "new-tab": async ({ windowId }) =>
+    createTab(windowId, (await getActiveWorkspace(windowId)).id),
   clear: ({ windowId, workspaceId }) => clearTabs(windowId, workspaceId),
   unload: ({ windowId, workspaceId }) => unloadWorkspace(windowId, workspaceId),
   "unload-others": ({ windowId, workspaceId }) => unloadOtherWorkspaces(windowId, workspaceId),

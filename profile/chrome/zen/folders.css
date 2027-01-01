@@ -37,7 +37,7 @@
     border-radius: var(--zen-tab-radius) !important;
     background: url("chrome://global/skin/icons/folder.svg") 8px center / 16px no-repeat !important;
     -moz-context-properties: fill, fill-opacity;
-    fill: currentColor;
+    fill: var(--tab-group-color) !important;
     color: inherit !important;
     font-size: 13.5px !important;
     font-weight: 500 !important;
@@ -50,4 +50,9 @@
   &[collapsed] .tab-group-label {
     opacity: 0.75;
   }
+}
+
+#tabbrowser-tabs[orient="vertical"][expanded] tab-group[label="\200B"] .tab-group-label::before {
+  content: "New Folder";
+  opacity: 0.6;
 }

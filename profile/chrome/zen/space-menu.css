@@ -37,5 +37,9 @@
       -moz-context-properties: fill, fill-opacity;
       fill: currentColor;
     }
+
+    &[badge="+"] .toolbarbutton-badge {
+      display: none !important;
+    }
   }
 }

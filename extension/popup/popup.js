@@ -1,3 +1,4 @@
+import { takeCreateRequest } from "../lib/create-menu.js";
 import { SYMBOLS, showIcon, symbolIcon } from "../lib/icons.js";
 import { normalizeSite } from "../lib/routing.js";
 import { createPicker } from "./picker.js";
@@ -165,13 +166,15 @@ element("symbols").append(
   }),
 );
 
-element("new-workspace").addEventListener("click", async () => {
+async function createSpace() {
   const workspace = await send("add", {
     details: { name: "New Space", icon: symbolIcon("planet") },
   });
   openEditor(workspace, await send("state"));
   element("name").select();
-});
+}
+
+element("new-workspace").addEventListener("click", createSpace);
 element("change-theme").addEventListener("click", editCurrent);
 element("change-sites").addEventListener("click", async () => {
   editCurrent();
@@ -219,3 +222,6 @@ element("remove").addEventListener("click", async () => {
 window.addEventListener("pagehide", flushName);
 
 await showMenu();
+if (await takeCreateRequest(windowId)) {
+  await createSpace();
+}

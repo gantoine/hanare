@@ -24,6 +24,10 @@ The first time tabs are hidden, Firefox asks about it. Choose "Keep Tabs Hidden"
 
 Click … next to the space's name to rename, clear, unload, create or delete spaces. Clearing closes the space's tabs except folders and pinned tabs, and Cmd+Shift+T brings them back. When the sidebar is collapsed, the button is in the toolbar. Click the icons at the bottom of the sidebar to switch, and scroll over them to move to the next one, and drag them to reorder. With an icon focused, Option+Left or Right moves it. Unloading frees the memory of a space's tabs in that window; they load again when you open them.
 
+## Create menu
+
+Click + at the bottom of the sidebar to create a space, a folder or a new tab. A folder starts with a new tab in it. Right-click the folder to name it and choose its color. When the sidebar is collapsed, + opens a new tab.
+
 ## Space Routing
 
 Space Routing… in the menu lists sites that belong to a space. When a new tab opens one of them, it moves there. Tabs that already show a page and previews stay where they are.
@@ -32,8 +36,6 @@ Space Routing… in the menu lists sites that belong to a space. When a new tab 
 
 - Links from a pinned tab to another site open in a preview. Close it, or use the button below to keep it as an ordinary tab.
 - Right-click a pinned tab and choose Zen Workspaces to go back to the page you pinned, or to pin the current page instead.
-
-## Address bar
 
 ## Themes
 

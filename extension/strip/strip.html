@@ -9,6 +9,13 @@
   <body>
     <div id="cards"></div>
     <nav id="workspaces" aria-label="Workspaces"></nav>
+    <button id="create" type="button" aria-label="Create" aria-haspopup="menu" aria-expanded="false" data-ui="plus"></button>
+    <div id="create-menu" role="menu" aria-label="Create" tabindex="-1" hidden>
+      <button type="button" role="menuitem" data-create="space"><span class="item-icon space"></span>Create Space</button>
+      <button type="button" role="menuitem" data-create="folder"><span class="item-icon folder"></span>Create Folder</button>
+      <hr />
+      <button type="button" role="menuitem" data-create="tab"><span class="item-icon tab"></span>New Tab<kbd>⌘T</kbd></button>
+    </div>
     <template id="card">
       <article>
         <div class="heading">

@@ -2,6 +2,13 @@
   --zen-strip-row: 37px;
   --zen-media-card: 112px;
   --zen-media-height: 0px;
+  --zen-create-height: 0px;
+  --zen-create-start: calc(100% - 9px);
+
+  &:has(#nav-bar #zen-workspaces_firefox-zen_local-BAP[badge="+"]) {
+    --zen-create-height: 123px;
+    --zen-create-start: calc(100% - 9px - min(190px, 100% - 18px));
+  }
 
   &:has(#nav-bar toolbarbutton[label^="Workspace: "][label$=" · 1 media"]) {
     --zen-media-height: var(--zen-media-card);
@@ -32,20 +39,24 @@
   width: auto !important;
   min-width: 0 !important;
   max-width: none !important;
-  height: calc(var(--zen-strip-row) + var(--zen-media-height)) !important;
+  height: calc(var(--zen-strip-row) + max(var(--zen-media-height), var(--zen-create-height))) !important;
   min-height: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
   background: transparent !important;
+  --zen-row-top: calc(100% - var(--zen-strip-row));
+  --zen-media-top: calc(var(--zen-row-top) - var(--zen-media-height));
   clip-path: polygon(
-    0 0,
-    100% 0,
-    100% var(--zen-media-height),
-    calc(100% - 46px) var(--zen-media-height),
-    calc(100% - 46px) 100%,
+    var(--zen-create-start) calc(var(--zen-row-top) - var(--zen-create-height)),
+    calc(100% - 9px) calc(var(--zen-row-top) - var(--zen-create-height)),
+    calc(100% - 9px) var(--zen-media-top),
+    100% var(--zen-media-top),
+    100% 100%,
     46px 100%,
-    46px var(--zen-media-height),
-    0 var(--zen-media-height)
+    46px var(--zen-row-top),
+    0 var(--zen-row-top),
+    0 var(--zen-media-top),
+    var(--zen-create-start) var(--zen-media-top)
   );
 
   :is(#sidebar-header, #sidebar-panel-header) {
@@ -68,6 +79,13 @@
   & + #sidebar-splitter {
     display: none !important;
   }
+}
+
+#sidebar-container[sidebar-launcher-expanded]:has(
+    ~ #sidebar-box[sidebarcommand="zen-workspaces_firefox-zen_local-sidebar-action"]:not([hidden])
+  )
+  :is(#tabs-newtab-button, #vertical-tabs-newtab-button) {
+  visibility: hidden !important;
 }
 
 #sidebar-container:not([sidebar-launcher-expanded])

@@ -2,6 +2,7 @@ import { showIcon } from "../lib/icons.js";
 import { reportSystemScheme } from "../lib/scheme.js";
 import { backgroundStyle, paintWorkspace } from "../lib/theme.js";
 import { css } from "../zen/gradient.js";
+import { setUpCreateMenu } from "./create.js";
 import { makeSortable } from "./sortable.js";
 import { watchMedia } from "./media.js";
 
@@ -12,6 +13,7 @@ const SCROLL_COOLDOWN = 200;
 const SCROLL_GESTURE_GAP = 120;
 const LINE_HEIGHT = 16;
 const strip = document.getElementById("workspaces");
+const createMenu = document.getElementById("create-menu");
 const { id: windowId } = await browser.windows.getCurrent();
 let painted = null;
 let paintedGeometry = "";
@@ -73,6 +75,7 @@ async function render() {
   painted = await paintWorkspace(theme, isDark);
   paintBackground();
   document.body.style.color = painted.textColor;
+  createMenu.style.colorScheme = isDark ? "dark" : "light";
   document.body.style.setProperty(
     "--accent",
     theme.colors.length ? `color-mix(in srgb, ${css(theme.colors[0].c)} 60%, white)` : "white",
@@ -96,6 +99,7 @@ browser.runtime.onMessage.addListener((message) => {
   }
 });
 
+setUpCreateMenu(document.getElementById("create"), createMenu, windowId);
 makeSortable(strip, (order) => browser.runtime.sendMessage({ type: "reorder", order }));
 let scrolled = 0;
 let distance = FIRST_SCROLL_DISTANCE;

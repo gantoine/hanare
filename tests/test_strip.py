@@ -92,13 +92,13 @@ class StripTest(unittest.TestCase):
             """
         )
 
-    def test_1_strip_opens_between_the_bottom_buttons(self):
+    def test_1_strip_opens_beside_the_history_button(self):
         self.assertEqual(self.firefox.chrome("return SidebarController.currentID"), PANEL)
         x, y, width, height = self.box()
         self.assertEqual(height, 37)
         self.assertGreater(width, 180)
         hit = "return document.elementFromPoint(args[0], args[1]).closest('#sidebar-box') !== null"
-        for offset, expected in ((24, False), (width / 2, True), (width - 24, False)):
+        for offset, expected in ((24, False), (width / 2, True), (width - 24, True)):
             self.assertEqual(self.firefox.chrome(hit, x + offset, y + height / 2), expected)
 
     def test_2_clicking_icons_switches_workspace(self):
