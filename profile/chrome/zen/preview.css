@@ -1,3 +1,7 @@
+#tabbrowser-tabbox {
+  anchor-name: --zen-page;
+}
+
 :root:has(#nav-bar toolbarbutton[label^="Workspace: "][label*=" · preview"]) {
   #navigator-toolbox {
     z-index: 3 !important;

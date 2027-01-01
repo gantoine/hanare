@@ -189,44 +189,20 @@ class TabsTest(unittest.TestCase):
         self.press_shortcut("M")
         self.assertEqual(self.clipboard(), f"[/copy_(me)]({self.url('/copy_%28me%29')})")
 
-    def test_new_tab_shows_a_centered_address_bar(self):
+    def test_new_tab_keeps_the_firefox_page_and_toolbar(self):
         measure = """
             const bar = document.getElementById("urlbar").getBoundingClientRect();
-            const page = document.getElementById("tabbrowser-tabbox").getBoundingClientRect();
-            return [bar.y, Math.abs(bar.x + bar.width / 2 - page.x - page.width / 2), page.y,
-                    document.activeElement.id];
+            const page = getComputedStyle(gBrowser.selectedBrowser).opacity;
+            return [gBrowser.currentURI.spec, bar.y < 40, page];
         """
-        self.open("/page")
-        toolbar = self.firefox.chrome(measure)
         self.firefox.chrome("BrowserCommands.openTab()")
         time.sleep(1)
-        y, distance, page_top, focused = self.firefox.chrome(measure)
-        self.assertGreater(y, 150)
-        self.assertLess(distance, 8)
-        self.assertEqual(page_top, toolbar[2])
-        self.assertEqual(focused, "urlbar-input")
-        self.firefox.chrome("gURLBar.value = args[0]; gURLBar.handleCommand()", self.url("/typed"))
-        time.sleep(1.2)
-        self.assertLess(self.firefox.chrome(measure)[0], 40)
-
-    def test_address_bar_floats_only_while_in_use(self):
-        measure = """
-            const bar = document.getElementById("urlbar");
-            const box = bar.getBoundingClientRect();
-            const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-            return [box.y, bar.contains(hit)];
-        """
-        self.firefox.chrome("Services.prefs.setBoolPref('zenfox.urlbar.floating', true)")
-        self.open("/page")
-        self.assertLess(self.firefox.chrome(measure)[0], 40)
-        self.firefox.chrome("gURLBar.focus()")
-        time.sleep(0.6)
-        y, hit = self.firefox.chrome(measure)
-        self.assertGreater(y, 150)
-        self.assertTrue(hit)
-        self.firefox.chrome("gBrowser.selectedBrowser.focus()")
-        time.sleep(0.6)
-        self.assertLess(self.firefox.chrome(measure)[0], 40)
+        self.assertEqual(self.firefox.chrome(measure), ["about:newtab", True, "1"])
+        self.firefox.chrome("gURLBar.focus(); gURLBar.search('a')")
+        time.sleep(1)
+        self.assertTrue(self.firefox.chrome(measure)[1])
+        if directory := os.environ.get("SCREENSHOTS"):
+            self.firefox.screenshot(f"{directory}/newtab.png")
 
     def test_resetting_a_pinned_tab(self):
         self.open("/start")

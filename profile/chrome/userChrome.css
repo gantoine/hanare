@@ -6,7 +6,6 @@
 @import url("zen/strip.css");
 @import url("zen/space-menu.css");
 @import url("zen/preview.css");
-@import url("zen/urlbar.css");
 
 :root {
   --zen-gap: 8px;
