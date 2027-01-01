@@ -94,9 +94,13 @@ The tests put the sidebar on the left. Set `SIDEBAR=right` to test with it on th
 
     for suite in tests/test_*.py; do uv run "$suite"; done
 
+Set `FIREFOX_BIN` to test with another copy of Firefox, such as the beta.
+
+GitHub runs the tests every night on the latest release and beta of Firefox, and opens an issue if they fail. A failure only on beta shows what the next Firefox update will break.
+
 ## Release
 
-1. Run the tests. GitHub only runs Mozilla's checks, because the tests need Firefox on a Mac.
+1. Run the tests. The release workflow only runs Mozilla's checks.
 2. Raise `version` in `extension/manifest.json`, then commit and push.
 3. Push a tag with the same version:
 
