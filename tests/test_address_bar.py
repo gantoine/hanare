@@ -28,19 +28,8 @@ class AddressBarTest(unittest.TestCase):
             gBrowser.selectedTab = gBrowser.tabs.find(t => t.label === "beta");
             """)
 
-    def toggle(self):
-        self.firefox.open_popup()
-        before = self.firefox.page("return document.getElementById('address-bar').getAttribute('aria-checked')")
-        self.firefox.page("document.getElementById('address-bar').click()")
-        time.sleep(1)
-        self.firefox.chrome(
-            """
-            gBrowser.tabs.filter(t => t.linkedBrowser.currentURI.spec.endsWith("popup.html"))
-              .forEach(t => gBrowser.removeTab(t));
-            gBrowser.selectedTab = gBrowser.tabs.find(t => t.label === "beta");
-            await new Promise(resolve => setTimeout(resolve, 700));
-            """)
-        return before
+    def move_bar(self, place):
+        return self.firefox.choose_setting("addressBar", place)
 
     def boxes(self, *ids):
         return self.firefox.chrome(
@@ -83,7 +72,7 @@ class AddressBarTest(unittest.TestCase):
 
     def test_option_moves_the_bar_and_back(self):
         self.assert_on_top()
-        self.assertEqual(self.toggle(), "false")
+        self.assertEqual(self.move_bar("sidebar"), "top")
         self.picture("sidebar")
         self.assert_in_sidebar()
         x, y = self.firefox.chrome(
@@ -94,12 +83,12 @@ class AddressBarTest(unittest.TestCase):
         self.firefox.click("chrome", x, y)
         time.sleep(0.6)
         self.assertEqual(self.firefox.chrome("return gBrowser.selectedTab.label"), "alpha")
-        self.assertEqual(self.toggle(), "true")
+        self.assertEqual(self.move_bar("top"), "sidebar")
         self.picture("top")
         self.assert_on_top()
 
     def test_results_stay_on_screen(self):
-        self.toggle()
+        self.move_bar("sidebar")
         self.firefox.chrome("gURLBar.focus(); gURLBar.search('a')")
         time.sleep(1.2)
         self.picture("results")
@@ -118,7 +107,7 @@ class AddressBarTest(unittest.TestCase):
         self.assert_in_sidebar()
 
     def test_collapsing_and_switching_spaces(self):
-        self.toggle()
+        self.move_bar("sidebar")
         collapse = "document.getElementById('sidebar-button').click()"
         self.firefox.chrome(collapse)
         time.sleep(1.2)
@@ -133,7 +122,7 @@ class AddressBarTest(unittest.TestCase):
         self.assert_in_sidebar()
 
     def test_bookmarks_toolbar_sits_above_the_page(self):
-        self.toggle()
+        self.move_bar("sidebar")
         self.firefox.chrome("setToolbarVisibility(document.getElementById('PersonalToolbar'), 'always')")
         time.sleep(1)
         self.picture("bookmarks")
@@ -149,7 +138,7 @@ class AddressBarTest(unittest.TestCase):
         self.assertGreaterEqual(left, page_left - 10)
 
     def test_narrow_sidebar_keeps_every_button(self):
-        self.toggle()
+        self.move_bar("sidebar")
         state = self.firefox.chrome(
             """
             const launcher = document.querySelector("sidebar-main");

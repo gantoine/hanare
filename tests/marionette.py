@@ -105,6 +105,38 @@ class Firefox:
         time.sleep(1)
         self.enter_tab("popup.html")
 
+    def choose_setting(self, name, value):
+        self.chrome(
+            """
+            const { extension } = WebExtensionPolicy.getByID(args[0]);
+            window.tabBeforeSettings = gBrowser.selectedTab;
+            gBrowser.selectedTab = gBrowser.addTab(extension.baseURI.resolve("settings/settings.html"), {
+              triggeringPrincipal: extension.principal, pinned: true,
+            });
+            """,
+            ADDON_ID,
+        )
+        time.sleep(1)
+        self.enter_tab("settings.html")
+        before = self.page(
+            """
+            const [name, value] = arguments;
+            const inputs = [...document.querySelectorAll(`input[name="${name}"]`)];
+            const isSwitch = inputs[0].type === "checkbox";
+            const before = isSwitch ? inputs[0].checked : inputs.find(input => input.checked).value;
+            if (before !== value) (isSwitch ? inputs[0] : inputs.find(input => input.value === value)).click();
+            return before;
+            """, name, value)
+        time.sleep(0.8)
+        self.chrome(
+            """
+            gBrowser.selectedTab = window.tabBeforeSettings;
+            gBrowser.tabs.filter(t => t.linkedBrowser.currentURI.spec.endsWith("settings.html"))
+              .forEach(t => gBrowser.removeTab(t));
+            await new Promise(resolve => setTimeout(resolve, 600));
+            """)
+        return before
+
     def enter_tab(self, ending):
         self.command("Marionette:SetContext", {"value": "content"})
         for handle in self.command("WebDriver:GetWindowHandles", {}):

@@ -24,11 +24,21 @@ The first time tabs are hidden, Firefox asks about it. Choose "Keep Tabs Hidden"
 
 ## Spaces menu
 
-Click … next to the space's name to rename, clear, unload, create or delete spaces. Clearing closes the space's tabs except folders and pinned tabs, and Cmd+Shift+T brings them back. When the sidebar is collapsed, the button is in the toolbar. Click the icons at the bottom of the sidebar to switch, and scroll over them to move to the next one, and drag them to reorder. With an icon focused, Option+Left or Right moves it. Unloading frees the memory of a space's tabs in that window; they load again when you open them.
+Click the space's icon in the toolbar, or … next to the space's name, to rename, clear, unload, create or delete spaces. Clearing closes the space's tabs except folders and pinned tabs, and Cmd+Shift+T brings them back. Click the icons at the bottom of the sidebar to switch, and scroll over them to move to the next one, and drag them to reorder. With an icon focused, Option+Left or Right moves it. Unloading frees the memory of a space's tabs in that window; they load again when you open them.
 
-## Address bar
+## Settings
 
-The address bar is at the top. To move it and the toolbar buttons into the sidebar, click … and choose Address Bar in Sidebar. Choose it again to move them back. They also return to the top while the sidebar is collapsed.
+Click … and choose Settings… to change:
+
+- Toolbar layout: a single toolbar puts the address bar in the sidebar, and multiple toolbars keep it on top
+- Whether the tab list has a New Tab button, and whether it and new tabs go above the other tabs
+- Whether … always shows
+- Which tab you go to after closing one
+- Whether links from pinned tabs open in a preview
+
+The page is also in `about:addons`, under the extension's Preferences. These settings apply to every space.
+
+With the address bar in the sidebar, the toolbar buttons move there too. They return to the top while the sidebar is collapsed.
 
 ## Create menu
 

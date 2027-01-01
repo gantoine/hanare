@@ -1,7 +1,7 @@
-import { isAddressBarInSidebar } from "./address-bar.js";
 import { drawHeader, drawIcon } from "./draw.js";
 import { findRoute } from "./routing.js";
 import { isDarkScheme } from "./scheme.js";
+import { getSettings, getStyleMarkers, opensNewTabsOnTop } from "./settings.js";
 import { buildTheme, paintWorkspace } from "./theme.js";
 import {
   createWorkspace,
@@ -23,6 +23,7 @@ const ACTIVATION_ATTEMPTS = 3;
 const NEW_TAB_PAGES = ["about:newtab", "about:home"];
 const BLANK_PAGES = [...NEW_TAB_PAGES, "about:blank"];
 const NO_GROUP = -1;
+const openedBlank = new Set();
 
 function find(workspaces, workspaceId) {
   return workspaces.find(({ id }) => id === workspaceId);
@@ -50,8 +51,7 @@ async function windowTitle(windowId, { name }) {
   const [activeTab] = await browser.tabs.query({ windowId, active: true });
   const isPreview = activeTab && (await preview.get(activeTab.id));
   return [
-    `Workspace: ${name}`,
-    (await isAddressBarInSidebar()) && "address bar in sidebar",
+    `Workspace: ${name}${await getStyleMarkers()}`,
     isPreview && "preview",
     count && `${count} media`,
   ]
@@ -76,11 +76,6 @@ async function paintWindow(windowId, workspace) {
 async function refreshTitle(windowId) {
   const workspace = await getActiveWorkspace(windowId);
   await browser.action.setTitle({ windowId, title: await windowTitle(windowId, workspace) });
-}
-
-export async function refreshTitles() {
-  const windows = await browser.windows.getAll({ windowTypes: ["normal"] });
-  await Promise.all(windows.map(({ id }) => refreshTitle(id)));
 }
 
 export async function setMediaCount(windowId, count) {
@@ -233,9 +228,23 @@ async function discardTabs(tabs) {
   await browser.tabs.discard(loaded.map(({ id }) => id));
 }
 
+async function placeNewTab({ id, windowId }, workspaceId) {
+  if (!(await opensNewTabsOnTop())) {
+    return;
+  }
+  const firstLoose = (await tabsWithWorkspace(windowId)).find(
+    (tab) =>
+      tab.workspaceId === workspaceId && tab.id !== id && (tab.groupId ?? NO_GROUP) === NO_GROUP,
+  );
+  if (firstLoose) {
+    await browser.tabs.move(id, { windowId, index: firstLoose.index });
+  }
+}
+
 export async function createTab(windowId, workspaceId) {
   const created = await browser.tabs.create({ windowId });
   await setTabWorkspace(created.id, workspaceId);
+  await placeNewTab(created, workspaceId);
   return created.id;
 }
 
@@ -289,6 +298,9 @@ async function openedFromPinnedTab({ active, openerTabId, url }) {
   if (!active || openerTabId === undefined || NEW_TAB_PAGES.includes(url)) {
     return false;
   }
+  if (!(await getSettings()).previewPinnedLinks) {
+    return false;
+  }
   const opener = await browser.tabs.get(openerTabId).catch(() => undefined);
   return Boolean(opener?.pinned);
 }
@@ -306,6 +318,9 @@ export async function expandPreview({ id, windowId }) {
 }
 
 export async function handleTabNavigated(tabId, url) {
+  if (openedBlank.delete(tabId) && NEW_TAB_PAGES.includes(url)) {
+    await placeNewTab(await browser.tabs.get(tabId), await getTabWorkspace(tabId));
+  }
   if (await preview.get(tabId)) {
     await browser.pageAction.show(tabId);
   }
@@ -336,12 +351,24 @@ async function linkTabsByLastUse(windowId) {
   if (!current) {
     return;
   }
+  if (!(await getSettings()).closeToRecentTab) {
+    await browser.tabs.moveInSuccession([current.id]);
+    return;
+  }
   const workspaceId =
     (!current.pinned && current.workspaceId) || (await getActiveWorkspace(windowId)).id;
   const previous = details
     .filter((tab) => !tab.active && tab.usedAt && (tab.pinned || tab.workspaceId === workspaceId))
     .toSorted((a, b) => b.usedAt - a.usedAt);
   await browser.tabs.moveInSuccession([current, ...previous].map(({ id }) => id));
+}
+
+export async function applySettings() {
+  const windows = await browser.windows.getAll({ windowTypes: ["normal"] });
+  for (const { id } of windows) {
+    await refreshTitle(id);
+    await linkTabsByLastUse(id);
+  }
 }
 
 export async function recordTabSwitch({ previousTabId, windowId }) {
@@ -377,6 +404,11 @@ export async function handleTabCreated({ id: tabId }) {
   const workspaceId = await getTabWorkspace(tabId);
   if (!find(await loadWorkspaces(), workspaceId)) {
     await setTabWorkspace(tabId, active.id);
+    if (NEW_TAB_PAGES.includes(tab.url)) {
+      await placeNewTab(tab, active.id);
+    } else if (tab.url === "about:blank") {
+      openedBlank.add(tabId);
+    }
   } else if (workspaceId !== active.id && !tab.active) {
     await browser.tabs.hide(tabId);
   }

@@ -1,5 +1,5 @@
 :root:not([customizing], [inDOMFullscreen]):has(
-    #nav-bar toolbarbutton[label^="Workspace: "][label*=" · address bar in sidebar"]
+    #nav-bar toolbarbutton[label^="Workspace: "][label*="\2061"]
   ):has(#sidebar-container[sidebar-launcher-expanded]:not([hidden]) #tabbrowser-tabs[expanded]) {
   --zen-bar-height: 36px;
   --zen-page-toolbar: 0px;
@@ -62,6 +62,45 @@
     #trust-label {
       display: none !important;
     }
+  }
+
+  #nav-bar #zen-workspaces_firefox-zen_local-BAP {
+    position: fixed !important;
+    top: calc(anchor(--zen-space-header top) + 2px) !important;
+    left: calc(anchor(--zen-space-header right) + 7px) !important;
+    width: 28px !important;
+    height: 28px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0.65;
+    transition: opacity 0.1s;
+
+    &:is(:hover, :focus-visible, [open]) {
+      opacity: 1 !important;
+    }
+
+    .toolbarbutton-badge-stack {
+      width: 28px !important;
+      height: 28px !important;
+      padding: 6px !important;
+      border-radius: 8px !important;
+    }
+
+    .toolbarbutton-icon {
+      width: 16px !important;
+      height: 16px !important;
+      list-style-image: url("chrome://global/skin/icons/more.svg") !important;
+      -moz-context-properties: fill, fill-opacity;
+      fill: currentColor;
+    }
+  }
+
+  #nav-bar #zen-workspaces_firefox-zen_local-BAP::after {
+    display: none;
+  }
+
+  &:not(:has(#sidebar-container:hover)) #nav-bar #zen-workspaces_firefox-zen_local-BAP[label*="\2063"]:not(:hover, :focus-visible, [open]) {
+    opacity: 0;
   }
 
   #urlbar-container {

@@ -99,6 +99,23 @@ class TabListTest(unittest.TestCase):
         for label in ("tab 29", "tab 15", "tab 0"):
             self.assertEqual(self.click_tab(label), [label, 31])
 
+    def test_row_stays_without_the_strip(self):
+        self.add("alpha")
+        for change in ("SidebarController.show('viewHistorySidebar')", "SidebarController.hide()"):
+            self.firefox.chrome(change)
+            time.sleep(1)
+            count = self.firefox.chrome("return gBrowser.tabs.length")
+            self.press_new_tab()
+            self.assertEqual(self.firefox.chrome("return gBrowser.tabs.length"), count + 1)
+
+    def test_closing_the_last_tab_leaves_a_new_one(self):
+        self.add("alpha")
+        self.firefox.chrome("gBrowser.removeTab(gBrowser.tabs[0]); gBrowser.removeTab(gBrowser.tabs[0])")
+        time.sleep(1)
+        self.assertEqual(self.order(), ["New Tab"])
+        self.press_new_tab()
+        self.assertEqual(self.order(), ["New Tab", "New Tab"])
+
     def test_links_still_open_beside_their_page(self):
         self.add("alpha", "beta")
         self.firefox.chrome(

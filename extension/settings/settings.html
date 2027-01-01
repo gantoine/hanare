@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>zenfox Settings</title>
+    <link rel="icon" href="../icons/icon.svg" />
+    <link rel="stylesheet" href="settings.css" />
+    <script type="module" src="settings.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>zenfox</h1>
+      <h2>Layout</h2>
+      <section>
+        <fieldset>
+          <legend>Toolbar layout</legend>
+          <label class="layout">
+            <input type="radio" name="addressBar" value="sidebar" />
+            <span class="picture single"><i></i><i></i><i></i></span>
+            Single toolbar
+          </label>
+          <label class="layout">
+            <input type="radio" name="addressBar" value="top" />
+            <span class="picture multiple"><i></i><i></i><i></i></span>
+            Multiple toolbars
+          </label>
+        </fieldset>
+        <label class="row">
+          <span>Show the new tab button in the tab list</span>
+          <input type="checkbox" role="switch" name="showNewTabButton" />
+        </label>
+        <label class="row">
+          <span>Keep the new tab button above the tabs<small>New tabs open at the top too.</small></span>
+          <input type="checkbox" role="switch" name="newTabOnTop" />
+        </label>
+        <label class="row">
+          <span>Always show … next to the space's name<small>When off, it shows when you point at the sidebar.</small></span>
+          <input type="checkbox" role="switch" name="alwaysShowMenuButton" />
+        </label>
+      </section>
+      <h2>Tabs</h2>
+      <section>
+        <label class="row">
+          <span>Go to the most recently used tab when closing a tab</span>
+          <input type="checkbox" role="switch" name="closeToRecentTab" />
+        </label>
+        <label class="row">
+          <span>Preview links to other sites<small>This only affects pinned tabs.</small></span>
+          <input type="checkbox" role="switch" name="previewPinnedLinks" />
+        </label>
+      </section>
+    </main>
+  </body>
+</html>

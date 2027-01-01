@@ -1,12 +1,13 @@
-import { isAddressBarInSidebar, setAddressBarInSidebar } from "./lib/address-bar.js";
 import { copyTab, isCopyCommand } from "./lib/clipboard.js";
 import { drawMenuIcon } from "./lib/draw.js";
 import { resetPinnedTab, rememberPinnedPages, savePinnedPage } from "./lib/pinned.js";
 import { enqueue, queued } from "./lib/queue.js";
 import { getScheme, isDarkScheme, recordSystemScheme, setScheme } from "./lib/scheme.js";
+import { getSettings, saveSettings } from "./lib/settings.js";
 import { getTabWorkspace, loadWorkspaces } from "./lib/store.js";
 import {
   addWorkspace,
+  applySettings,
   clearTabs,
   createFolder,
   createTab,
@@ -24,7 +25,6 @@ import {
   moveTabs,
   reconcileAllWindows,
   recordTabSwitch,
-  refreshTitles,
   removeWorkspace,
   reorderWorkspaces,
   repaintWindows,
@@ -148,7 +148,6 @@ const requests = {
     activeId: (await getActiveWorkspace(windowId)).id,
     scheme: await getScheme(),
     isDark: await isDarkScheme(),
-    isAddressBarInSidebar: await isAddressBarInSidebar(),
   }),
   switch: ({ windowId, workspaceId }) => switchWorkspace(windowId, workspaceId),
   add: ({ windowId, details }) => addWorkspace(windowId, details),
@@ -157,9 +156,13 @@ const requests = {
     await setScheme(scheme);
     await repaintWindows();
   },
-  "address-bar": async ({ inSidebar }) => {
-    await setAddressBarInSidebar(inSidebar);
-    await refreshTitles();
+  settings: async () => ({
+    settings: await getSettings(),
+    isDark: await isDarkScheme(),
+  }),
+  "save-settings": async ({ changes }) => {
+    await saveSettings(changes);
+    await applySettings();
   },
   "system-scheme": async ({ isDark }) => {
     if (await recordSystemScheme(isDark)) {

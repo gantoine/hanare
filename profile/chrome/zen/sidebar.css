@@ -9,29 +9,6 @@
 
 #sidebar-container[sidebar-launcher-expanded] {
   position: relative;
-
-  #tabbrowser-tabs,
-  #tabbrowser-arrowscrollbox,
-  #tabbrowser-arrowscrollbox-periphery,
-  #vertical-tabs {
-    position: static !important;
-  }
-
-  :is(#tabs-newtab-button, #vertical-tabs-newtab-button) {
-    position: absolute !important;
-    inset-block-end: 5px;
-    inset-inline-end: 9px;
-    z-index: 1;
-    width: 32px !important;
-    min-width: 0 !important;
-    height: 32px !important;
-    margin: 0 !important;
-    padding: 8px !important;
-
-    .toolbarbutton-text {
-      display: none !important;
-    }
-  }
 }
 
 moz-button:is([view="viewCustomizeSidebar"], [view="viewCPMSidebar"], [view="zen-workspaces_firefox-zen_local-sidebar-action"], .more-tools-button) {

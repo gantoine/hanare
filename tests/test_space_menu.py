@@ -15,57 +15,60 @@ class SpaceMenuTest(unittest.TestCase):
         cls.firefox.start()
         time.sleep(1.5)
 
-    def button(self):
+    def find(self, place):
         return self.firefox.chrome(
             """
-            const box = document.getElementById(args[0]).getBoundingClientRect();
-            const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-            const hit = document.elementFromPoint(x, y)?.closest("toolbarbutton")?.id === args[0];
+            const button = document.getElementById(args[0]);
             const list = document.getElementById("tabbrowser-arrowscrollbox").getBoundingClientRect();
-            return { x, y, hit, offset: y - list.y, right: list.right - x };
-            """, BUTTON)
+            const box = button.getBoundingClientRect();
+            const [x, y] = args[1] === "sidebar"
+              ? [list.right - 23, list.y + 16]
+              : [box.x + box.width / 2, box.y + box.height / 2];
+            return [x, y, button.contains(document.elementFromPoint(x, y)), box.width];
+            """, BUTTON, place)
 
-    def assert_on_header(self):
-        button = self.button()
-        self.assertTrue(button["hit"])
-        self.assertAlmostEqual(button["offset"], 16, delta=2)
-        self.assertLess(button["right"], 40)
-        return button
-
-    def test_1_button_opens_the_menu_from_the_space_name(self):
-        button = self.assert_on_header()
-        self.firefox.click("chrome", button["x"], button["y"])
+    def assert_opens_from(self, place):
+        x, y, hit, width = self.find(place)
+        self.assertTrue(hit, place)
+        self.assertGreater(width, 20)
+        self.firefox.click("chrome", x, y)
         time.sleep(1)
-        width, top = self.firefox.chrome(
+        panel_width, top, left = self.firefox.chrome(
             """
             const panel = document.getElementById("customizationui-widget-panel");
             const box = panel.getBoundingClientRect();
             const isOpen = panel.state === "open";
             panel.hidePopup();
-            return isOpen ? [box.width, box.top] : [0, 0];
+            return isOpen ? [box.width, box.top, box.left] : [0, 0, 0];
             """)
-        self.assertGreater(width, 230)
-        self.assertGreater(top, button["y"])
+        self.assertGreater(panel_width, 230, place)
+        self.assertGreater(top, 20)
+        self.assertLess(abs(left + panel_width / 2 - x), 260, place)
+        time.sleep(0.5)
 
-    def test_2_button_follows_the_header(self):
+    def test_1_menu_opens_from_the_toolbar_and_the_space_name(self):
+        self.assertLess(self.find("toolbar")[1], 40)
+        self.assert_opens_from("toolbar")
+        self.assert_opens_from("sidebar")
+
+    def test_2_dots_follow_the_header(self):
         self.firefox.chrome(
             """
             for (let i = 0; i < 30; i++) gBrowser.addTrustedTab("about:blank");
             gBrowser.pinTab(gBrowser.addTrustedTab("about:blank"));
             """)
         time.sleep(1.5)
-        self.assert_on_header()
+        self.assert_opens_from("sidebar")
 
-    def test_3_button_returns_to_the_toolbar_when_collapsed(self):
+    def test_3_toolbar_button_stays_when_collapsed(self):
         toggle = "document.getElementById('sidebar-button').click()"
         self.firefox.chrome(toggle)
         time.sleep(1.2)
-        collapsed = self.button()
-        self.assertTrue(collapsed["hit"])
-        self.assertLess(collapsed["y"], 40)
+        self.assert_opens_from("toolbar")
+        self.assertFalse(self.find("sidebar")[2])
         self.firefox.chrome(toggle)
         time.sleep(1.2)
-        self.assert_on_header()
+        self.assert_opens_from("sidebar")
 
     def tearDown(self):
         if directory := os.environ.get("SCREENSHOTS"):

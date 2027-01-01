@@ -81,16 +81,13 @@
   }
 }
 
-#sidebar-container[sidebar-launcher-expanded]:has(
-    ~ #sidebar-box[sidebarcommand="zen-workspaces_firefox-zen_local-sidebar-action"]:not([hidden])
-  ) {
+#sidebar-container[sidebar-launcher-expanded] {
   #tabs-newtab-button {
     flex: 1;
   }
 
   :is(#tabs-newtab-button, #vertical-tabs-newtab-button) {
     position: relative !important;
-    inset: auto !important;
     justify-content: start !important;
     gap: 10px;
     width: auto !important;
@@ -131,4 +128,30 @@
   @media (-moz-system-dark-theme) {
     color-scheme: dark;
   }
+}
+
+:root:has(#nav-bar toolbarbutton[label^="Workspace: "][label*="\2062"]) #sidebar-container[sidebar-launcher-expanded] {
+  #vertical-tabs-newtab-button {
+    display: none !important;
+  }
+
+  #tabbrowser-arrowscrollbox-periphery {
+    order: -1;
+  }
+
+  .tabbrowser-tab:not([pinned]) {
+    scroll-margin-block-start: 44px;
+  }
+
+  #tabs-newtab-button {
+    display: flex !important;
+  }
+}
+
+:root:has(#nav-bar toolbarbutton[label^="Workspace: "][label*="\2064"])
+  #sidebar-container[sidebar-launcher-expanded]:has(
+    ~ #sidebar-box[sidebarcommand="zen-workspaces_firefox-zen_local-sidebar-action"]:not([hidden])
+  )
+  :is(#tabs-newtab-button, #vertical-tabs-newtab-button) {
+  display: none !important;
 }

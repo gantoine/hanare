@@ -9,42 +9,36 @@
     z-index: 3 !important;
   }
 
-  #nav-bar #zen-workspaces_firefox-zen_local-BAP {
-    position: fixed !important;
-    top: calc(anchor(--zen-space-header top) + 2px) !important;
-    left: calc(anchor(--zen-space-header right) + 7px) !important;
-    width: 28px !important;
-    height: 28px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    opacity: 0;
+  #nav-bar #zen-workspaces_firefox-zen_local-BAP::after {
+    content: "";
+    position: fixed;
+    top: calc(anchor(--zen-space-header top) + 2px);
+    left: calc(anchor(--zen-space-header right) + 7px);
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: url("chrome://global/skin/icons/more.svg") center / 16px no-repeat;
+    -moz-context-properties: fill, fill-opacity;
+    fill: currentColor;
+    opacity: 0.65;
     transition: opacity 0.1s;
-
-    :root:has(#sidebar-container:hover) & {
-      opacity: 0.65;
-    }
-
-    &:is(:hover, :focus-visible, [open]) {
-      opacity: 1 !important;
-    }
-
-    .toolbarbutton-badge-stack {
-      width: 28px !important;
-      height: 28px !important;
-      padding: 6px !important;
-      border-radius: 8px !important;
-    }
-
-    .toolbarbutton-icon {
-      width: 16px !important;
-      height: 16px !important;
-      list-style-image: url("chrome://global/skin/icons/more.svg") !important;
-      -moz-context-properties: fill, fill-opacity;
-      fill: currentColor;
-    }
-
-    &[badge="+"] .toolbarbutton-badge {
-      display: none !important;
-    }
   }
+
+  #nav-bar #zen-workspaces_firefox-zen_local-BAP:is(:hover, :focus-visible, [open])::after {
+    background-color: var(--zen-tab-surface);
+    opacity: 1;
+  }
+}
+
+:root:not([customizing]):not(:has(#tabbrowser-tabbox[sidebar-positionend]))
+  #nav-bar-customization-target > :is(#sidebar-button, #zen-workspaces_firefox-zen_local-browser-action) {
+  order: -1;
+}
+
+:root:not(:has(#sidebar-container:hover)) #nav-bar #zen-workspaces_firefox-zen_local-BAP[label*="\2063"]:not(:hover, :focus-visible, [open])::after {
+  opacity: 0 !important;
+}
+
+#zen-workspaces_firefox-zen_local-BAP[badge="+"] .toolbarbutton-badge {
+  display: none !important;
 }
