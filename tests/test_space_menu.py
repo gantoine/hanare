@@ -72,6 +72,24 @@ class SpaceMenuTest(unittest.TestCase):
         time.sleep(1.2)
         self.assert_opens_from("sidebar")
 
+    def test_4_space_name_stays_off_the_toolbar_without_the_styling(self):
+        first_row, toolbar = self.firefox.chrome("""
+            const url = getComputedStyle(document.documentElement).getPropertyValue("--lwt-header-image");
+            const image = document.createElementNS("http://www.w3.org/1999/xhtml", "img");
+            image.src = url.trim().slice("url(".length, -1).replace(/\\\\(.)/g, "$1");
+            await image.decode();
+            const canvas = document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
+            canvas.width = image.naturalWidth;
+            canvas.height = image.naturalHeight;
+            const context = canvas.getContext("2d");
+            context.drawImage(image, 0, 0);
+            const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+            const firstPixel = data.findIndex((value, index) => index % 4 == 3 && value);
+            const row = firstPixel < 0 ? -1 : Math.floor(firstPixel / 4 / canvas.width);
+            return [row, gNavToolbox.getBoundingClientRect().height];
+        """)
+        self.assertGreater(first_row, toolbar * 3)
+
     def tearDown(self):
         if directory := os.environ.get("SCREENSHOTS"):
             self.firefox.screenshot(f"{directory}/space_{self._testMethodName}.png")

@@ -3,6 +3,8 @@ import { loadImage } from "./image.js";
 
 const HEADER_WIDTH = 480;
 const HEADER_HEIGHT = 64;
+// Firefox draws this image at the top of the toolbar. The label sits far below that, where only the Zen styling shows it.
+const HEADER_OFFSET = HEADER_HEIGHT * 7;
 const HEADER_ICON = 30;
 const HEADER_GAP = 20;
 const HEADER_PADDING = 32;
@@ -48,7 +50,8 @@ export async function drawMenuIcon(icon) {
 }
 
 export async function drawHeader({ name, icon }, color) {
-  const context = createContext(HEADER_WIDTH, HEADER_HEIGHT);
+  const context = createContext(HEADER_WIDTH, HEADER_OFFSET + HEADER_HEIGHT);
+  context.translate(0, HEADER_OFFSET);
   const glyph = await drawGlyph(icon, HEADER_ICON, color);
   context.globalAlpha = 0.8;
   context.drawImage(glyph.canvas, 0, (HEADER_HEIGHT - HEADER_ICON) / 2);

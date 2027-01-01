@@ -4,7 +4,7 @@
   flex: none;
   height: 32px;
   margin: 0 17px 4px;
-  background: var(--lwt-header-image) left center / auto 100% no-repeat;
+  background: var(--lwt-header-image) left bottom / auto 800% no-repeat;
 }
 
 #sidebar-container[sidebar-launcher-expanded] {
