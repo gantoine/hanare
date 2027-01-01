@@ -35,7 +35,7 @@ class Firefox:
                 "browser.sessionstore.resume_from_crash": True,
                 "datareporting.policy.dataSubmissionEnabled": False,
                 "extensions.sidebar-button.shown": True,
-                "sidebar.position_start": os.environ.get("SIDEBAR") != "right",
+                **({"sidebar.position_start": os.environ.get("SIDEBAR") != "right"} if headless else {}),
                 **(preferences or {}),
             }.items():
                 prefs.write(f"user_pref({json.dumps(name)}, {json.dumps(value)});\n")

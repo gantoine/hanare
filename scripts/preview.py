@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import subprocess
 import sys
 from pathlib import Path
 
@@ -19,7 +20,17 @@ HIDE_AUTOMATION_MARKER = """
 }
 """
 
-firefox = Firefox(profile=ROOT / ".dev-profile", headless=False)
+PROFILE = ROOT / ".dev-profile"
+
+
+def is_open(profile):
+    return subprocess.run(["lsof", "--", str(profile / ".parentlock")], capture_output=True).returncode == 0
+
+
+if is_open(PROFILE):
+    sys.exit("The preview is already open. Quit it with Cmd+Q, then run this again.")
+
+firefox = Firefox(profile=PROFILE, headless=False)
 with (firefox.profile / "chrome" / "userChrome.css").open("a") as styles:
     styles.write(HIDE_AUTOMATION_MARKER)
 firefox.start()
