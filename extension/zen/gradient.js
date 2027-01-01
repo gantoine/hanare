@@ -87,7 +87,7 @@ export function paint({ colors, opacity }, isDark) {
   if (!colors.length) {
     const frame = isDark ? DARK_UNDERLAY : EMPTY_LIGHT;
     const text = isDark ? [255, 255, 255] : [0, 0, 0];
-    return { frame, text, usesLightText: isDark, textOpacity: TEXT_OPACITY, gradients: [] };
+    return { frame, text, usesLightText: isDark, textOpacity: TEXT_OPACITY, gradients: [], end: frame };
   }
 
   const [primary, secondary, tertiary] = colors.map(({ c }) => c);
@@ -121,5 +121,7 @@ export function paint({ colors, opacity }, isDark) {
     usesLightText,
     textOpacity: TEXT_OPACITY,
     gradients,
+    end: paintColor(secondary ?? primary),
+    overlay: tertiary && css(paintColor(tertiary), OVERLAY_MAX_ALPHA),
   };
 }

@@ -26,7 +26,7 @@ export function backgroundStyle({ gradients, texture, frame }, size = "100% 100%
 }
 
 export function buildTheme(painted, header) {
-  const { gradients, texture, frame, text, textColor, usesLightText } = painted;
+  const { gradients, texture, frame, end, text, textColor, usesLightText } = painted;
   const overlay = usesLightText ? [255, 255, 255] : [0, 0, 0];
   const surface = usesLightText ? DARK_SURFACE : LIGHT_SURFACE;
   const layers = gradients.map((gradient) => ({
@@ -75,6 +75,11 @@ export function buildTheme(painted, header) {
       sidebar: surface,
       sidebar_text: css(text),
       sidebar_border: "transparent",
+      // The styling's new-tab.css redraws the gradient from these, because the page can't see the window's theme images.
+      ntp_background: css(frame),
+      ntp_card_background: css(end),
+      ntp_text: css(text),
+      ...(painted.overlay && { sidebar_highlight: painted.overlay, sidebar_highlight_text: css(text) }),
     },
   };
 }

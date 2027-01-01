@@ -20,3 +20,7 @@
 #tabbrowser-tabpanels {
   background: transparent !important;
 }
+
+:root:not([inDOMFullscreen]):has(#tabbrowser-tabs .tabbrowser-tab[selected][image^="chrome://branding/content/icon"]) #tabbrowser-tabpanels > .deck-selected:not(.split-view-panel) .browserContainer {
+  box-shadow: none !important;
+}

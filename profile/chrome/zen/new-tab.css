@@ -1,0 +1,26 @@
+@-moz-document url-prefix("about:newtab"), url-prefix("about:home") {
+  .appearance-section {
+    display: none !important;
+  }
+
+  :root[lwt-newtab]:not(.lightWallpaper, .darkWallpaper) {
+    --zen-gradient-start: var(--newtab-background-color);
+    --zen-gradient-end: var(--newtab-background-card);
+    --zen-gradient-overlay: var(--lwt-sidebar-highlight-background-color, transparent);
+    /* The page can't measure the window around it, so this assumes the sidebar's default width. */
+    --zen-page-left: 236px;
+    --zen-page-top: 40px;
+    --zen-gap: 8px;
+
+    body {
+      --newtab-background-card: color-mix(in srgb, var(--newtab-text-primary-color) 10%, transparent) !important;
+      background:
+        linear-gradient(transparent, var(--zen-gradient-overlay)),
+        linear-gradient(122deg in oklab, var(--zen-gradient-start), var(--zen-gradient-end) 75%) !important;
+      background-attachment: fixed !important;
+      background-position: calc(-1 * var(--zen-page-left)) calc(-1 * var(--zen-page-top)) !important;
+      background-repeat: no-repeat !important;
+      background-size: calc(100vw + var(--zen-page-left) + var(--zen-gap)) calc(100vh + var(--zen-page-top) + var(--zen-gap)) !important;
+    }
+  }
+}
