@@ -24,7 +24,6 @@ body {
   margin: 0;
   color: var(--cream);
   font: 17px/1.6 Inter, system-ui, sans-serif;
-  overflow-x: clip;
 }
 
 /* Gradients can't be animated, so the script fades a new layer in over the old one. */
@@ -62,7 +61,8 @@ i {
 }
 
 /* Top of the page */
-.hero { position: relative; }
+/* Clipped here because phones zoom out to fit what overflows the body, even when it's hidden. */
+.hero { position: relative; overflow-x: clip; }
 .rings {
   position: absolute;
   top: 50%;
