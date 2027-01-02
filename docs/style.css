@@ -168,6 +168,9 @@ footer {
   font-size: 14px;
 }
 footer img { flex: none; }
+/* The negative margin keeps the icon on the page's right edge inside its larger click area. */
+.github { display: grid; flex: none; place-items: center; width: 44px; height: 44px; margin-inline-end: -10px; }
+.github i { width: 24px; height: 24px; }
 footer p { flex: 1; text-wrap: balance; }
 
 @media (max-width: 900px) {
