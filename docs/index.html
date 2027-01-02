@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Hanare: Zen-style spaces for Firefox</title>
+<meta name="description" content="Zen-style spaces and styling for vanilla Firefox. Keep each part of your life in its own space, with its own tabs and colors.">
+<meta name="theme-color" content="#793431">
+<link rel="canonical" href="https://hanare.gantoine.com/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hanare">
+<meta property="og:description" content="Zen-style spaces and styling for vanilla Firefox">
+<meta property="og:url" content="https://hanare.gantoine.com/">
+<meta property="og:image" content="https://hanare.gantoine.com/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+
+<div class="hero">
+  <svg class="rings" viewBox="-600 -600 1200 1200" aria-hidden="true">
+    <circle r="70"/><circle r="140"/><circle r="215"/><circle r="295"/><circle r="380"/><circle r="470"/><circle r="565"/>
+  </svg>
+  <header>
+    <nav aria-label="Main">
+      <a href="#spaces">Spaces</a>
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/gantoine/hanare">GitHub</a>
+    </nav>
+  </header>
+  <main class="intro">
+    <div class="words">
+      <img class="logo" src="logo.svg" width="128" height="128" alt="">
+      <h1>Hanare</h1>
+      <p class="tagline">Zen-style spaces and styling for vanilla Firefox</p>
+      <p class="actions">
+        <a class="button" href="https://addons.mozilla.org/firefox/addon/hanare@gantoine.com/">Add to Firefox</a>
+        <a class="quiet" href="#install">How to install</a>
+      </p>
+      <p class="small">Free and open source, for Firefox 162+</p>
+    </div>
+    <img class="window" src="screenshot-1200.webp" srcset="screenshot-1200.webp 1200w, screenshot.webp 2000w" sizes="(max-width: 900px) 92vw, 1000px" width="2000" height="1250" alt="A Firefox window with a gradient theme. The sidebar shows pinned tabs, the tabs of the Travel space and the icons of four spaces.">
+  </main>
+</div>
+
+<section id="spaces" class="spaces">
+  <div class="sidebar" role="group" aria-label="Sidebar demo">
+    <div class="pins" aria-hidden="true">
+      <span><i style="--i:url(icons/logo-github.svg)"></i></span>
+      <span><i style="--i:url(icons/mail.svg)"></i></span>
+      <span><i style="--i:url(icons/logo-rss.svg)"></i></span>
+    </div>
+    <p class="space-name" aria-live="polite"><i style="--i:url(icons/airplane.svg)"></i><span>Travel</span></p>
+    <ul class="tabs">
+      <li><button type="button"><i style="--i:url(icons/map.svg)"></i><span>OpenStreetMap</span></button></li>
+      <li><button type="button"><i style="--i:url(icons/navigate.svg)"></i><span>Kyoto travel guide</span></button></li>
+      <li><button type="button" aria-current="true"><i style="--i:url(icons/leaf.svg)"></i><span>Japanese dry garden</span></button></li>
+    </ul>
+    <div class="strip"></div>
+  </div>
+  <div>
+    <h2>A room for everything</h2>
+    <p>A <span lang="ja-Latn">hanare</span> is a small building set apart from the main house. Spaces set your tabs apart in the same way: you can keep work in one, a trip in another and music in a third. Only the tabs of the space you’re in are shown.</p>
+    <h3>Give the space a color</h3>
+    <div class="swatches"></div>
+  </div>
+</section>
+
+<section id="features">
+  <h2>The rest of the house</h2>
+  <div class="features">
+    <div><i style="--i:url(icons/eye.svg)"></i><h3>Previews</h3><p>Links from a pinned tab to another site open in a preview, which you can close or keep as an ordinary tab.</p></div>
+    <div><i style="--i:url(icons/navigate.svg)"></i><h3>Space Routing</h3><p>List the sites that belong to a space, and new tabs that open those sites move there on their own.</p></div>
+    <div><i style="--i:url(icons/bookmark.svg)"></i><h3>Pinned tabs</h3><p>When you wander off from a pinned page, use the tab’s menu to go back to it, or to pin the page where you ended up.</p></div>
+    <div><i style="--i:url(icons/folder-ui.svg)"></i><h3>Folders</h3><p>Group tabs in folders with a name and a color. Clearing a space closes its other unpinned tabs.</p></div>
+    <div><i style="--i:url(icons/page.svg)"></i><h3>One toolbar or two</h3><p>Move the address bar into the sidebar to give pages the full height, or keep it on top.</p></div>
+    <div><i style="--i:url(icons/palette.svg)"></i><h3>Themes</h3><p>Blend up to three colors, then set their strength and texture. Every space keeps its own theme.</p></div>
+  </div>
+</section>
+
+<section id="install" class="install">
+  <h2>Install</h2>
+  <ol>
+    <li><h3>Add the extension</h3><p>Get it from the <a href="https://addons.mozilla.org/firefox/addon/hanare@gantoine.com/">Firefox add-on store</a>. When Firefox asks about hidden tabs, choose “Keep Tabs Hidden”.</p></li>
+    <li><h3>Find your profile</h3><p>Open <code>about:profiles</code> and copy the Root Directory of the profile you use. Then quit Firefox.</p></li>
+    <li><h3>Add the styling</h3><p>Download <code>hanare-profile</code> from the <a href="https://github.com/gantoine/hanare/releases/latest">latest release</a> and unzip it. In that folder, run:</p><pre><code>scripts/install.sh "&lt;Root Directory&gt;"</code></pre></li>
+    <li><h3>Open Firefox again</h3><p>To update the styling later, repeat steps 2 to 4 with the newer file. Your spaces and settings are kept.</p></li>
+  </ol>
+</section>
+
+<footer>
+  <img src="logo.svg" width="40" height="40" alt="">
+  <p>Hanare is licensed under the <a href="https://github.com/gantoine/hanare/blob/main/LICENSE">Mozilla Public License 2.0</a> and includes code and images from <a href="https://github.com/zen-browser/desktop">Zen Browser</a>. <br>It isn’t made by Mozilla or Zen.</p>
+  <a href="https://github.com/gantoine/hanare">GitHub</a>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
